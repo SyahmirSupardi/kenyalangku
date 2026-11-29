@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import AboutCarousel from "@/src/components/AboutCarousel";
@@ -7,8 +8,23 @@ import styles from "./about.module.css";
 export const metadata: Metadata = {
   title: "About us",
   description:
-    "Meet the KenyalangKu team: Syahmir Supardi, Nazreen Bin Abdul Radzak, Ku Nazrin Ardy, and Muhammad Daniel Erfan Bin Arbain.",
+    "Meet the KenyalangKu team: Syahmir Supardi and Nazreen Bin Abdul Radzak, with special thanks to contributors Ku Nazrin Ardy and Muhammad Daniel Erfan Bin Arbain.",
 };
+
+const contributors = [
+  {
+    name: "Ku Nazrin Ardy",
+    role: "Narrative Designer",
+    image: "/images/kenyalangku/ku-nazrin-ardy-01.png",
+    imageAlt: "Portrait of Ku Nazrin Ardy.",
+  },
+  {
+    name: "Muhammad Daniel Erfan Bin Arbain",
+    role: "Technical Game Designer",
+    image: "/images/kenyalangku/muhammad-daniel-erfan-bin-arbain.jpg",
+    imageAlt: "Portrait of Muhammad Daniel Erfan Bin Arbain.",
+  },
+];
 
 export default function About() {
   return (
@@ -33,6 +49,29 @@ export default function About() {
         <section className={styles.carouselWrap} aria-labelledby="team-title">
           <h2 id="team-title" className={styles.teamTitle}>Meet the <span>Team</span></h2>
           <AboutCarousel />
+        </section>
+
+        <section className={styles.thanks} aria-labelledby="thanks-title">
+          <div className={styles.thanksHeading}>
+            <div className={styles.eyebrow}>
+              <i aria-hidden="true" /> WITH GRATITUDE
+            </div>
+            <h2 id="thanks-title">Special <span>thanks</span></h2>
+            <p>To the friends who lent their craft to KenyalangKu along the way. Terima kasih atas sumbangan anda.</p>
+          </div>
+          <ul className={styles.thanksList}>
+            {contributors.map((person) => (
+              <li key={person.name} className={styles.thanksCard}>
+                <div className={styles.thanksPhoto}>
+                  <Image src={person.image} alt={person.imageAlt} fill sizes="88px" />
+                </div>
+                <div>
+                  <h3>{person.name}</h3>
+                  <p>{person.role}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <div className={styles.closing}>

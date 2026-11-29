@@ -101,6 +101,95 @@
 
 .teamTitle span { color: var(--about-amber); }
 
+.thanks {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 64px);
+  margin-bottom: clamp(48px, 6vw, 80px);
+  padding: clamp(26px, 3vw, 38px);
+  border: 1px solid rgba(234, 161, 36, 0.22);
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(234, 161, 36, 0.07), rgba(8, 12, 16, 0.55) 55%);
+}
+
+.thanksHeading h2 {
+  margin: 14px 0 10px;
+  color: var(--about-bone);
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+}
+
+.thanksHeading h2 span { color: var(--about-amber); }
+
+.thanksHeading p {
+  color: var(--about-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.thanksList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thanksCard {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid var(--about-rule);
+  border-radius: 14px;
+  background: rgba(8, 12, 16, 0.6);
+}
+
+.thanksPhoto {
+  position: relative;
+  flex: none;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border: 1px solid rgba(234, 161, 36, 0.55);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(234, 161, 36, 0.08);
+}
+
+.thanksPhoto img { object-fit: cover; object-position: 50% 30%; }
+
+.thanksCard h3 {
+  color: var(--about-bone);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.thanksCard p {
+  margin-top: 5px;
+  color: var(--about-amber);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 1050px) {
+  .thanks { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  .thanksList { grid-template-columns: 1fr; }
+  .thanks { padding: 22px 18px; }
+  .thanksCard { padding: 12px; }
+  .thanksPhoto { width: 64px; height: 64px; }
+}
+
 .closing {
   display: flex;
   align-items: center;
