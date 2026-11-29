@@ -127,6 +127,17 @@ export async function createKenyalang(canvas,frontCanvas){
   const headS=trackOf(restHead.x,restHead.y);
   for(const part of headParts)layOnTrack(part.mesh,restHead,headS);
   layOnTrack(eye,restHead,headS);
+  // Depth follows the ribbon from the bill to the tail tip: the head leads in
+  // front and the tail trails behind, so wherever the figure eight crosses itself
+  // the head always passes over its own tail and never dips underneath it.
+  // The bill reaches about headReach ahead of the head's centre along the track.
+  const headReach=2.4;
+  for(const r of ribbon){
+    r.order=new Float32Array(r.along.length);
+    for(let i=0;i<r.along.length;i++){const u=(((r.along[i]-(headS-headReach))%trackLength)+trackLength)%trackLength;r.order[i]=1-2*u/trackLength;}
+    // The head is rigid at the very front, so its own pieces never slice through each other.
+    if(r.mesh===eye||headParts.some(h=>h.mesh===r.mesh))r.order.fill(1);
+  }
   const point=track(0,{});let lastShift=null;
   function slideRibbon(shift,lift){
     if(shift===lastShift)return;lastShift=shift;
@@ -134,7 +145,7 @@ export async function createKenyalang(canvas,frontCanvas){
       const position=r.mesh.geometry.attributes.position,normal=r.mesh.geometry.attributes.normal;
       for(let i=0;i<position.count;i++){
         const s=r.along[i]+shift;track(s,point);
-        position.setXYZ(i,point.x+r.tangent[i]*point.tx-r.across[i]*point.ty-r.origin.x,point.y+r.tangent[i]*point.ty+r.across[i]*point.tx-r.origin.y,r.depth[i]-lift*Math.cos(Math.PI*2*s/trackLength));
+        position.setXYZ(i,point.x+r.tangent[i]*point.tx-r.across[i]*point.ty-r.origin.x,point.y+r.tangent[i]*point.ty+r.across[i]*point.tx-r.origin.y,r.depth[i]+lift*r.order[i]);
         const turn=Math.atan2(point.ty,point.tx)-r.angle[i],c=Math.cos(turn),n=Math.sin(turn),nx=r.restNormal[i*3],ny=r.restNormal[i*3+1];
         normal.setXYZ(i,nx*c-ny*n,nx*n+ny*c,r.restNormal[i*3+2]);
       }
