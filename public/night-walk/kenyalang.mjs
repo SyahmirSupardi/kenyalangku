@@ -8,9 +8,13 @@ const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const ease=(a,b,t)=>{const v=clamp((t-a)/(b-a));return v*v*(3-2*v);};
 const lerp=THREE.MathUtils.lerp;
 const v3=(a)=>new THREE.Vector3(...a);
+// The homepage logo is the round hornbill ring: the head chases its own tail
+// round the circle and every full lap lands back on the exact logo pose.
+// Set to false to bring back the figure-eight ribbon.
+const roundLogo=true;
 const loopPoint=(t)=>new THREE.Vector3(Math.sin(t)*4.75,Math.sin(t*2)*1.65,Math.cos(t)*.14);
 export async function createKenyalang(canvas,frontCanvas){
-  const response=await fetch(new URL('./assets/kenyalang-contours.json',import.meta.url));
+  const response=await fetch(new URL(roundLogo?'./assets/round-contours.json':'./assets/kenyalang-contours.json',import.meta.url));
   if(!response.ok)throw new Error(`Logo geometry: ${response.status}`);
   const trace=await response.json();
   let mobile=innerWidth<761;
@@ -41,7 +45,8 @@ export async function createKenyalang(canvas,frontCanvas){
   const crest=new THREE.Group();scene.add(crest);
   const frontCopies=[];
   function foregroundCopy(mesh){const copy=new THREE.Mesh(mesh.geometry,mesh.material);copy.matrixAutoUpdate=false;copy.visible=false;frontScene.add(copy);frontCopies.push({mesh,copy});}
-  function shapeOf(component,origin,scale=1/55){
+  const unit=roundLogo?1/92:1/55,centre=roundLogo?[313.5,313.5]:[315,303];
+  function shapeOf(component,origin,scale=unit){
     const shape=new THREE.Shape();
     function draw(path,points){
       const p=points.map(([x,y])=>new THREE.Vector2((x-origin[0])*scale,(origin[1]-y)*scale));
@@ -61,26 +66,27 @@ export async function createKenyalang(canvas,frontCanvas){
   }
   function extrusion(shape,depth=.38,bevel=.035){const g=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelSize:bevel,bevelThickness:bevel*.75,bevelSegments:2,steps:1,curveSegments:8});g.translate(0,0,-depth/2);allGeometries.push(g);return g;}
   const headOrigin=trace.components[0].center;
-  const restHead=new THREE.Vector3((headOrigin[0]-315)/55,(303-headOrigin[1])/55,0);
+  const restHead=new THREE.Vector3((headOrigin[0]-centre[0])*unit,(centre[1]-headOrigin[1])*unit,0);
   // The logo moves as one connected piece; it never breaks apart.
   const logo=new THREE.Group();crest.add(logo);
   const head=new THREE.Group();logo.add(head);
   const headParts=[];
-  for(const index of [0,11,12,2]){
+  const pupilIndex=roundLogo?1:2;
+  for(const index of roundLogo?[0,6,7,1]:[0,11,12,2]){
     const c=trace.components[index],isOrange=c.type==='orange';
-    const mesh=new THREE.Mesh(extrusion(shapeOf(c,headOrigin),isOrange?.47:index===2?.49:.4),isOrange?[orange,orangeEdge]:index===2?pupil:[black,edge]);
+    const mesh=new THREE.Mesh(extrusion(shapeOf(c,headOrigin),isOrange?.47:index===pupilIndex?.49:.4),isOrange?[orange,orangeEdge]:index===pupilIndex?pupil:[black,edge]);
     head.add(mesh);foregroundCopy(mesh);headParts.push({mesh,index});
   }
   // The white ring and black pupil are traced from the supplied eye, on both faces.
   const eyeShape=shapeOf({outline:trace.components[0].holes[0],holes:[]},headOrigin);
   const eye=new THREE.Mesh(extrusion(eyeShape,.46,.01),ivory);head.add(eye);foregroundCopy(eye);
   const body=[];
-  const indices=[6,10,8,3,1,4,7,9,5];
+  const indices=roundLogo?[2,3,5,4]:[6,10,8,3,1,4,7,9,5];
   const allowedRanges={6:[1.5,2.5],10:[2.0,2.9],8:[2.7,3.25],3:[3.15,3.65],1:[3.5,4.1],4:[4.0,4.7],7:[4.65,5.4],9:[5.3,6.0],5:[6.0,6.6]};
   for(const index of indices){
-    const c=trace.components[index];const rest=new THREE.Vector3((c.center[0]-315)/55,(303-c.center[1])/55,0);
+    const c=trace.components[index];const rest=new THREE.Vector3((c.center[0]-centre[0])*unit,(centre[1]-c.center[1])*unit,0);
     const mesh=new THREE.Mesh(extrusion(shapeOf(c,c.center)),[black,edge]);mesh.position.copy(rest);logo.add(mesh);foregroundCopy(mesh);
-    const [lo,hi]=allowedRanges[index];let best=Infinity,t=lo;
+    const [lo,hi]=allowedRanges[index]||[0,0];let best=Infinity,t=lo;
     for(let a=lo;a<=hi;a+=.01){const d=loopPoint(a).distanceToSquared(rest);if(d<best){best=d;t=a;}}
     body.push({mesh,rest,t,index});
   }
@@ -123,10 +129,12 @@ export async function createKenyalang(canvas,frontCanvas){
     ribbon.push({mesh,origin,along,tangent,across,depth,angle,restNormal});
   }
   const trackOf=(x,y)=>nearestOnTrack(x,y,0,trackLength).s;
+  const headS=roundLogo?0:trackOf(restHead.x,restHead.y);
+  if(!roundLogo){
   for(const part of body)layOnTrack(part.mesh,part.rest,part.index===5?0:trackOf(part.rest.x,part.rest.y));
-  const headS=trackOf(restHead.x,restHead.y);
   for(const part of headParts)layOnTrack(part.mesh,restHead,headS);
   layOnTrack(eye,restHead,headS);
+  }
   // Depth follows the ribbon from the bill to the tail tip: the head leads in
   // front and the tail trails behind, so wherever the figure eight crosses itself
   // the head always passes over its own tail and never dips underneath it.
@@ -367,7 +375,11 @@ export async function createKenyalang(canvas,frontCanvas){
     // The ribbon starts from the exact artwork once the opening has assembled,
     // eases into motion and laps the whole figure eight about every 14 seconds.
     const run=staticMode?0:Math.max(0,time-3.6),settled=Math.min(1,run);
-    if(logo.visible)slideRibbon(-trackLength/14*(run<1?run*run/2:run-.5),.55*settled);
+    if(roundLogo){
+      // Counter-clockwise, the way the bill points: one lap about every 9 seconds,
+      // easing in from the resting logo, so each lap ends on the exact logo pose.
+      logo.rotation.z=Math.PI*2/9*(run<1?run*run/2:run-.5);
+    }else if(logo.visible)slideRibbon(-trackLength/14*(run<1?run*run/2:run-.5),.55*settled);
     body.forEach((part,i)=>{
       const reveal=staticMode||p>.12?1:ease(i*.13,.65+i*.13,time);
       part.mesh.position.copy(part.rest);part.mesh.position.z+=(1-reveal)*1.4;
