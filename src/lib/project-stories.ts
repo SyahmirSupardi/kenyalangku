@@ -18,7 +18,7 @@ export const projectStories: Record<string, ProjectStory> = {
   "genesis-roulette": {
     role: "Now in closed alpha",
     introduction: "Where chance meets the mind game",
-    statement: "Genesis Roulette is a mobile tactical duel game that combines a roulette of chance, hidden team building and simultaneous mind-game picks, and settles ties with a physical tapping duel.",
+    statement: "A tactical roulette roguelite. Shoot, splice, then outguess your rival. It combines a roulette of chance, hidden team building and simultaneous mind-game picks, and settles ties with a physical tapping duel.",
     titleArtwork: "/images/projects/genesis-roulette-wordmark.png",
     titleArtworkSize: [2041, 771],
     hideEyebrow: true,
