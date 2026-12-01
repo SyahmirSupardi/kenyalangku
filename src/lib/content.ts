@@ -49,19 +49,19 @@ export const projects = [
     slug: "genesis-roulette",
     title: "GENESIS ROULETTE",
     subtitle: "Chance gives life. You give it purpose.",
-    category: "MOBILE · TACTICAL DUEL",
+    category: "MOBILE · TACTICAL ROGUELITE",
     collection: "Special Initiatives",
     status: "Closed alpha · Internal testing",
     number: "03",
     description:
-      "Genesis Roulette is a mobile tactical duel game. Gamble a row of identical eggs in a roulette shootout, secretly give the survivors elemental powers, and out-read your rival in simultaneous duels.",
+      "A tactical roulette roguelite. Shoot, splice, then outguess your rival. Gamble a row of identical eggs in a roulette shootout, secretly give the survivors elemental powers, and out-read your rival in simultaneous duels.",
     image: "/images/projects/genesis-roulette-sunset-arena.png",
     imageAlt:
       "Genesis Roulette key art: two rival scientists face a glowing crystal egg on an arena above the clouds at sunset",
     imageLabel: "Key art · Closed alpha",
-    details: ["Turn-Based Tactics", "Battler", "Mobile 1v1"],
+    details: ["Strategy", "Tactical Roguelite", "Turn-Based Strategy", "Mind Games", "Risk & Bluffing", "Mobile 1v1"],
     paragraphs: [
-      "Genesis Roulette is a mobile tactical duel game. Gamble a row of identical eggs in a roulette shootout, secretly give the survivors elemental powers, and out-read your rival in simultaneous duels.",
+      "A tactical roulette roguelite. Shoot, splice, then outguess your rival. Gamble a row of identical eggs in a roulette shootout, secretly give the survivors elemental powers, and out-read your rival in simultaneous duels.",
       "Each side starts with identical eggs. Players take turns firing a hidden deck of Life and Death bullets at any egg, their own or their rival’s. The survivors are secretly given Fire, Water or Nature and hatch into element monsters. Fire beats Nature, Nature beats Water, and Water beats Fire. When two fighters share an element, a 10-second Button Smash decides who survives.",
       "The year is 3100, and The Ending is swallowing the universe. On Neptune, scientists from fourteen rival institutes settle their feuds at the Bench. Your hero comes from Biogenetics, the institute that invented the sport and now ranks dead last.",
     ],
