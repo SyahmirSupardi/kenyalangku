@@ -166,9 +166,64 @@ export async function createKenyalang(canvas,frontCanvas){
   // casque, banded wings with pale tips and a black-and-white tail. The body is
   // one continuous smooth form; wings and tail are layered, cambered feathers.
   // Local +x is forward, +y is up and the right wing spans +z.
-  const plumage=(extra={})=>{const m=new THREE.MeshPhysicalMaterial({color:'#ffffff',vertexColors:true,roughness:.5,metalness:.06,clearcoat:.3,clearcoatRoughness:.45,sheen:.35,sheenRoughness:.5,sheenColor:new THREE.Color('#5a8a96'),...extra});allMaterials.push(m);return m;};
-  const featherMaterial=plumage();
-  const keratin=plumage({roughness:.32,clearcoat:.85,clearcoatRoughness:.2,sheen:0});
+  // Surface detail is painted procedurally: feather shafts and barbs, rows of
+  // small overlapping body feathers, and growth streaks on the bill. Each canvas
+  // tints the vertex colours (map) and gives relief (bump).
+  let texSeed=97;const texRandom=()=>{texSeed=texSeed*16807%2147483647;return(texSeed-1)/2147483646;};
+  function paintedTextures(width,height,draw,repeat=false){
+    const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;draw(canvas.getContext('2d'),width,height);
+    const make=()=>{const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=repeat?THREE.RepeatWrapping:THREE.ClampToEdgeWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());textures.push(t);return t;};
+    // Relief: a tangent-space normal map derived from the painted brightness.
+    const src=canvas.getContext('2d').getImageData(0,0,width,height).data,normalCanvas=document.createElement('canvas');normalCanvas.width=width;normalCanvas.height=height;
+    const nc=normalCanvas.getContext('2d'),out=nc.createImageData(width,height),wrap=(v,m)=>repeat?(v+m)%m:Math.max(0,Math.min(m-1,v)),at=(x,y)=>src[(wrap(y,height)*width+wrap(x,width))*4]/255;
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+      const dx=(at(x+1,y)-at(x-1,y))*2,dy=(at(x,y+1)-at(x,y-1))*2,l=Math.hypot(dx,dy,1),i=(y*width+x)*4;
+      out.data[i]=(-dx/l*.5+.5)*255;out.data[i+1]=(dy/l*.5+.5)*255;out.data[i+2]=(1/l*.5+.5)*255;out.data[i+3]=255;
+    }
+    nc.putImageData(out,0,0);
+    const map=make(),normal=new THREE.CanvasTexture(normalCanvas);normal.wrapS=normal.wrapT=map.wrapS;normal.anisotropy=map.anisotropy;textures.push(normal);
+    return {map,normal};
+  }
+  const grey=(v,a=1)=>`rgba(${v|0},${v|0},${v|0},${a})`;
+  // Flight feather: u runs root to tip, v across the vane with the shaft at v=.5.
+  const featherTexture=paintedTextures(1024,256,(x,w,h)=>{
+    const mid=h/2;x.fillStyle=grey(226);x.fillRect(0,0,w,h);
+    for(let i=-80;i<w;i+=2.6)for(const dir of [-1,1]){
+      x.strokeStyle=grey(192+texRandom()*56);x.lineWidth=1.3;
+      x.beginPath();x.moveTo(i,mid+dir*4);x.quadraticCurveTo(i+30,mid+dir*h*.24,i+78,mid+dir*h*.56);x.stroke();
+    }
+    // A few natural splits in the vane.
+    for(let k=0;k<9;k++){const i=60+texRandom()*w*.85,dir=texRandom()<.5?-1:1;x.strokeStyle=grey(70,.5);x.lineWidth=2.2;x.beginPath();x.moveTo(i,mid+dir*h*.2);x.quadraticCurveTo(i+22,mid+dir*h*.34,i+52,mid+dir*h*.56);x.stroke();}
+    const shaft=x.createLinearGradient(0,0,w,0);shaft.addColorStop(0,grey(255));shaft.addColorStop(1,grey(210));
+    x.fillStyle=shaft;x.beginPath();x.moveTo(0,mid-7);x.lineTo(w*.96,mid-1);x.lineTo(w*.96,mid+1);x.lineTo(0,mid+7);x.fill();
+    const edge=x.createLinearGradient(0,0,0,h);edge.addColorStop(0,'rgba(0,0,0,.3)');edge.addColorStop(.16,'rgba(0,0,0,0)');edge.addColorStop(.84,'rgba(0,0,0,0)');edge.addColorStop(1,'rgba(0,0,0,.3)');
+    x.fillStyle=edge;x.fillRect(0,0,w,h);
+  });
+  // Body feathers: a seamless tile of overlapping rounded tips pointing back (-u).
+  const scaleTexture=paintedTextures(256,256,(x,w,h)=>{
+    x.fillStyle=grey(205);x.fillRect(0,0,w,h);
+    const n=4,cw=w/n,rh=h/n;x.filter='blur(1.2px)';
+    for(let i=-1;i<=n;i++)for(let j=-1;j<=n;j++){
+      // Jitter is keyed to the wrapped cell so the tile still repeats seamlessly.
+      const cell=((((i%n)+n)%n)*7+(((j%n)+n)%n)*13)%17/17,jx=(cell-.5)*cw*.18,jy=(((cell*5)%1)-.5)*rh*.2,lift=cell*14;
+      const cx=i*cw+jx,cy=j*rh+(((i%2)+2)%2)*rh/2+jy;
+      const fill=x.createRadialGradient(cx+cw*.15,cy,2,cx+cw*.45,cy,cw*.95);fill.addColorStop(0,grey(241+lift*.6));fill.addColorStop(.55,grey(226+lift));fill.addColorStop(1,grey(205));
+      x.fillStyle=fill;x.beginPath();x.ellipse(cx+cw*.62,cy,cw*.72,rh*.64,0,0,Math.PI*2);x.fill();
+      x.strokeStyle=grey(70,.2);x.lineWidth=3;x.beginPath();x.ellipse(cx+cw*.62,cy,cw*.72,rh*.64,0,Math.PI*.62,Math.PI*1.38);x.stroke();
+    }
+  },true);
+  // Bill and casque: fine lengthwise keratin streaks, growth ridges and a darker base.
+  const keratinTexture=paintedTextures(512,128,(x,w,h)=>{
+    x.fillStyle=grey(238);x.fillRect(0,0,w,h);
+    x.filter='blur(1.5px)';for(let k=0;k<90;k++){const y=texRandom()*h;x.strokeStyle=grey(212+texRandom()*43,.55);x.lineWidth=1.5+texRandom()*3;x.beginPath();x.moveTo(texRandom()*w*.3,y);x.lineTo(w*(.45+texRandom()*.55),y+(texRandom()-.5)*5);x.stroke();}
+    x.filter='blur(2px)';for(let k=0;k<12;k++){const at=5+k*k*.95;x.strokeStyle='rgba(110,80,50,.22)';x.lineWidth=2.5;x.beginPath();x.moveTo(at,0);x.lineTo(at+3,h);x.stroke();}
+    const base=x.createLinearGradient(0,0,w,0);base.addColorStop(0,'rgba(50,32,24,.6)');base.addColorStop(.09,'rgba(50,32,24,0)');x.fillStyle=base;x.fillRect(0,0,w,h);
+  });
+  // Black plumage carries a faint blue-green oil-sheen shimmer.
+  const plumage=(extra={})=>{const m=new THREE.MeshPhysicalMaterial({color:'#ffffff',vertexColors:true,roughness:.52,metalness:.06,clearcoat:.25,clearcoatRoughness:.5,sheen:.18,sheenRoughness:.6,sheenColor:new THREE.Color('#3d6670'),iridescence:.12,iridescenceIOR:1.3,iridescenceThicknessRange:[200,480],...extra});allMaterials.push(m);return m;};
+  const bodyMaterial=plumage({map:scaleTexture.map,normalMap:scaleTexture.normal,normalScale:new THREE.Vector2(.45,.45)});
+  const featherMaterial=plumage({map:featherTexture.map,normalMap:featherTexture.normal,normalScale:new THREE.Vector2(.6,.6)});
+  const keratin=plumage({roughness:.3,clearcoat:.9,clearcoatRoughness:.16,sheen:0,iridescence:0,map:keratinTexture.map,normalMap:keratinTexture.normal,normalScale:new THREE.Vector2(.15,.15)});
   const bird=new THREE.Group();bird.rotation.order='YZX';crest.add(bird);
   const birdMeshes=[];
   // The hornbill always stays behind the page copy, so it has no foreground copy.
@@ -176,7 +231,7 @@ export async function createKenyalang(canvas,frontCanvas){
     allGeometries.push(geometry);const mesh=new THREE.Mesh(geometry,material);mesh.position.set(...position);parent.add(mesh);birdMeshes.push(mesh);return mesh;
   }
   const tone=(hex)=>new THREE.Color(hex);
-  const plume=tone('#171b1f'),plumeTop=tone('#262d32'),gold=tone('#f2b10d'),deepGold=tone('#c47f08'),bone=tone('#f1ecdc');
+  const plume=tone('#121518'),plumeTop=tone('#1c2226'),gold=tone('#f2b10d'),deepGold=tone('#c47f08'),bone=tone('#f1ecdc');
   const billBase=tone('#ffd54d'),billMid=tone('#ffb019'),billTip=tone('#e8700f'),casqueRed=tone('#d4421a'),casqueGlow=tone('#f39020');
   const blend=(a,b,t)=>a.clone().lerp(b,clamp(t));
   // Catmull-Rom through [u, ...values] keys, so profiles stay smooth between keys.
@@ -188,47 +243,54 @@ export async function createKenyalang(canvas,frontCanvas){
   // A closed smooth tube along a curve in the bird's side plane. profile(u)
   // gives the half height and half width; colour(u,y,z) paints the surface,
   // with y and z the unit position round the ring (y=1 on top).
-  function loft(points,profile,colour,rings=44,sides=20){
+  // Texture coordinates run along the tube (u) and round it (v), scaled by repeat;
+  // the seam ring is duplicated for the texture and its normals are re-joined.
+  function loft(points,profile,colour,{rings=44,sides=20,repeat=[1,1]}={}){
     const curve=new THREE.CatmullRomCurve3(points.map(v3),false,'centripetal');
-    const position=[],colours=[],index=[],across=new THREE.Vector3(0,0,1),up=new THREE.Vector3();
+    const position=[],colours=[],uvs=[],index=[],across=new THREE.Vector3(0,0,1),up=new THREE.Vector3(),ring=sides+1;
     for(let r=0;r<=rings;r++){
       const u=r/rings,p=curve.getPointAt(u);up.crossVectors(across,curve.getTangentAt(u)).normalize();
       const [h,w]=profile(u);
-      for(let s=0;s<sides;s++){
+      for(let s=0;s<=sides;s++){
         const a=s/sides*Math.PI*2,y=Math.cos(a),z=Math.sin(a);
-        position.push(p.x+up.x*h*y,p.y+up.y*h*y,p.z+w*z);const c=colour(u,y,z);colours.push(c.r,c.g,c.b);
+        position.push(p.x+up.x*h*y,p.y+up.y*h*y,p.z+w*z);const c=colour(u,y,z);colours.push(c.r,c.g,c.b);uvs.push(u*repeat[0],s/sides*repeat[1]);
       }
     }
-    const cap=position.length/3,last=rings*sides;
-    for(const u of [0,1]){const p=curve.getPointAt(u);position.push(p.x,p.y,p.z);const c=colour(u,0,0);colours.push(c.r,c.g,c.b);}
-    for(let r=0;r<rings;r++)for(let s=0;s<sides;s++){const a=r*sides+s,b=r*sides+(s+1)%sides;index.push(a,b,a+sides,b,b+sides,a+sides);}
-    for(let s=0;s<sides;s++){index.push(cap,(s+1)%sides,s,cap+1,last+s,last+(s+1)%sides);}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(position,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colours,3));g.setIndex(index);g.computeVertexNormals();return g;
+    const cap=position.length/3,last=rings*ring;
+    for(const u of [0,1]){const p=curve.getPointAt(u);position.push(p.x,p.y,p.z);const c=colour(u,0,0);colours.push(c.r,c.g,c.b);uvs.push(u*repeat[0]+(u?.02:-.02),repeat[1]/2);}
+    for(let r=0;r<rings;r++)for(let s=0;s<sides;s++){const a=r*ring+s,b=a+1;index.push(a,b,a+ring,b,b+ring,a+ring);}
+    for(let s=0;s<sides;s++){index.push(cap,s+1,s,cap+1,last+s,last+s+1);}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(position,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colours,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));g.setIndex(index);g.computeVertexNormals();
+    const n=g.attributes.normal,joined=new THREE.Vector3(),other=new THREE.Vector3();
+    for(let r=0;r<=rings;r++){const a=r*ring,b=a+sides;joined.fromBufferAttribute(n,a).add(other.fromBufferAttribute(n,b)).normalize();n.setXYZ(a,joined.x,joined.y,joined.z);n.setXYZ(b,joined.x,joined.y,joined.z);}
+    g.computeTangents();return g;
   }
   // Mirror a right-side piece to the left, keeping its faces pointing outward.
   function mirrored(g){
-    g=g.clone();g.scale(1,1,-1);const a=g.index.array;for(let i=0;i<a.length;i+=3){const t=a[i+1];a[i+1]=a[i+2];a[i+2]=t;}g.computeVertexNormals();return g;
+    g=g.clone();g.scale(1,1,-1);const a=g.index.array;for(let i=0;i<a.length;i+=3){const t=a[i+1];a[i+1]=a[i+2];a[i+2]=t;}g.computeVertexNormals();g.computeTangents();return g;
   }
   // A thin bevelled blade lying in the x-z plane, smoothed, bent by camber along
   // its length and painted by colour(t) where t runs from root (0) to tip (1).
-  function blade(outline,root,direction,length,{thick=.04,camber=.08,curl=0,colour}={}){
+  function blade(outline,root,direction,length,{thick=.04,camber=.08,curl=0,colour,uvOf=(x,z)=>[x*2.4,z*2.4]}={}){
     const shape=new THREE.Shape();const pts=outline.map(([x,z])=>new THREE.Vector2(x,z));
     shape.moveTo(pts[0].x,pts[0].y);shape.splineThru(pts.slice(1));shape.closePath();
     let g=new THREE.ExtrudeGeometry(shape,{depth:thick,bevelEnabled:true,bevelThickness:thick*.45,bevelSize:Math.min(.022,thick*.6),bevelSegments:2,curveSegments:10});
     g.rotateX(Math.PI/2);g.translate(0,thick/2,0);g.deleteAttribute('normal');g.deleteAttribute('uv');g=mergeVertices(g,1e-4);
-    const p=g.attributes.position,colours=new Float32Array(p.count*3);
+    const p=g.attributes.position,colours=new Float32Array(p.count*3),uvs=new Float32Array(p.count*2);
     for(let i=0;i<p.count;i++){
       const t=clamp(((p.getX(i)-root[0])*direction[0]+(p.getZ(i)-root[1])*direction[1])/length);
+      uvs.set(uvOf(p.getX(i),p.getZ(i)),i*2);
       const top=p.getY(i)>thick*.3;p.setY(i,p.getY(i)-camber*t*t+curl*t*t*t);const c=colour(t,top);colours.set([c.r,c.g,c.b],i*3);
     }
-    g.setAttribute('color',new THREE.BufferAttribute(colours,3));g.computeVertexNormals();return g;
+    g.setAttribute('color',new THREE.BufferAttribute(colours,3));g.setAttribute('uv',new THREE.BufferAttribute(uvs,2));g.computeVertexNormals();g.computeTangents();return g;
   }
   // A feather from its root, pointing at angle (0 is +x, PI/2 is +z, the wing tip).
   function feather(root,angle,length,width,options){
     const d=[Math.cos(angle),Math.sin(angle)],n=[-d[1],d[0]];
     const outline=[[0,.28],[.22,.9],[.62,1],[.88,.82],[1,.3],[1,-.3],[.88,-.82],[.62,-1],[.22,-.9],[0,-.28]]
       .map(([t,s])=>[root[0]+d[0]*t*length+n[0]*s*width,root[1]+d[1]*t*length+n[1]*s*width]);
-    return blade(outline,root,d,length,options);
+    const uvOf=(x,z)=>{const dx=x-root[0],dz=z-root[1];return [(dx*d[0]+dz*d[1])/length,.5+(dx*n[0]+dz*n[1])/(2*width)];};
+    return blade(outline,root,d,length,{...options,uvOf});
   }
   // Body, neck and head as one piece, from the tail root to the brow.
   const bodyProfile=profileOf([[0,.1,.14],[.08,.3,.34],[.24,.55,.56],[.4,.6,.6],[.56,.45,.43],[.68,.32,.31],[.78,.38,.36],[.88,.44,.42],[.96,.32,.3],[1,.08,.08]]);
@@ -237,7 +299,7 @@ export async function createKenyalang(canvas,frontCanvas){
     let c=blend(plume,plumeTop,ease(.2,1,y));
     c=blend(c,blend(gold,deepGold,ease(-.2,1,y)*.55),Math.max(collar,chest,throat));
     return blend(c,bone,ease(.16,.04,u)*ease(-.1,-.75,y));
-  }),featherMaterial,bird);
+  },{repeat:[9,6]}),bodyMaterial,bird);
   const birdHead=new THREE.Group();birdHead.position.set(1.75,.7,0);bird.add(birdHead);
   for(const side of [1,-1]){
     birdMesh(new THREE.SphereGeometry(.085,16,12),ivory,birdHead,[.16,.1,.34*side]);
@@ -245,26 +307,30 @@ export async function createKenyalang(canvas,frontCanvas){
   }
   // The bill curves down to an orange tip; the casque rides its top and turns up at the front.
   const billProfile=profileOf([[0,.25,.17],[.15,.24,.15],[.5,.17,.1],[.85,.08,.05],[1,.012,.012]]);
-  birdMesh(loft([[.18,-.08,0],[.7,-.16,0],[1.25,-.36,0],[1.75,-.66,0],[2.05,-.92,0]],billProfile,(u,y)=>blend(blend(billBase,billMid,ease(.05,.5,u)),billTip,ease(.6,.95,u)+ease(.2,-.9,y)*.12),36,16),keratin,birdHead);
+  birdMesh(loft([[.18,-.08,0],[.7,-.16,0],[1.25,-.36,0],[1.75,-.66,0],[2.05,-.92,0]],billProfile,(u,y)=>blend(blend(billBase,billMid,ease(.05,.5,u)),billTip,ease(.6,.95,u)+ease(.2,-.9,y)*.12),{rings:36,sides:16}),keratin,birdHead);
   const casqueProfile=profileOf([[0,.2,.17],[.3,.25,.18],[.62,.2,.15],[.85,.12,.1],[1,.02,.02]]);
-  birdMesh(loft([[.02,.2,0],[.45,.17,0],[.85,.07,0],[1.15,.07,0],[1.36,.24,0],[1.44,.44,0]],casqueProfile,(u,y)=>blend(casqueRed,casqueGlow,u*.75+y*.2),36,16),keratin,birdHead);
+  birdMesh(loft([[.02,.2,0],[.45,.17,0],[.85,.07,0],[1.15,.07,0],[1.36,.24,0],[1.44,.44,0]],casqueProfile,(u,y)=>blend(casqueRed,casqueGlow,u*.75+y*.2),{rings:36,sides:16}),keratin,birdHead);
   const wings=[];
   const rightWing=[],rightHand=[];
   // Arm: a covert plate over nine secondaries with pale trailing tips.
   const armColour=(t)=>blend(plume,bone,ease(.56,.7,t));
   rightWing.push(blade([[.42,0],[.52,1.05],[.44,2.12],[-.3,2.12],[-.36,1.05],[-.38,0]],[.45,0],[-1,0],.85,{thick:.08,camber:.04,colour:()=>plume}));
+  // Covert feathers overlap the plate's trailing edge so it reads as layered plumage.
+  const covertColour=(t)=>blend(plume,plumeTop,ease(.5,1,t));
+  for(let k=0;k<9;k++)rightWing.push(feather([.12,.08+k*.245],Math.PI-.08-k*.02,.62,.15,{thick:.03,camber:.05,colour:covertColour}));
   for(let k=0;k<9;k++)rightWing.push(feather([-.05,.1+k*.245],Math.PI-.14-k*.035,1.02-k*.012,.17,{thick:.035,camber:.1,colour:armColour}));
   // Hand: covert, three inner feathers and seven fanned primaries with pale tips.
   rightHand.push(blade([[.42,0],[.36,.9],[.06,1.5],[-.3,1.38],[-.36,0]],[.42,0],[-1,0],.8,{thick:.07,camber:.04,colour:()=>plume}));
+  for(let k=0;k<5;k++)rightHand.push(feather([.12,.08+k*.26],Math.PI-.2-k*.12,.58,.15,{thick:.03,camber:.05,colour:covertColour}));
   for(let j=0;j<3;j++)rightHand.push(feather([-.1,.06+j*.14],Math.PI-.26-j*.08,.98,.17,{thick:.035,camber:.1,colour:armColour}));
   for(let k=0;k<7;k++)rightHand.push(feather([.2-k*.08,1.15-k*.12],1.7+k*.17,1.72-k*.1,.15,{thick:.035,camber:.04,curl:.12,colour:(t)=>blend(plume,bone,ease(.74,.84,t))}));
   // Stack the layers a hair apart so overlapping feathers never flicker.
   rightWing.forEach((g,i)=>g.translate(0,i?-.035-i*.004:0,0));rightHand.forEach((g,i)=>g.translate(0,i?-.035-i*.004:0,0));
   for(const side of [1,-1]){
     const shoulder=new THREE.Group();shoulder.position.set(.15,.32,.4*side);bird.add(shoulder);
-    for(const g of rightWing)birdMesh(side>0?g:mirrored(g),featherMaterial,shoulder);
+    rightWing.forEach((g,i)=>birdMesh(side>0?g:mirrored(g),i?featherMaterial:bodyMaterial,shoulder));
     const hand=new THREE.Group();hand.position.set(0,0,2.08*side);shoulder.add(hand);
-    for(const g of rightHand)birdMesh(side>0?g:mirrored(g),featherMaterial,hand);
+    rightHand.forEach((g,i)=>birdMesh(side>0?g:mirrored(g),i?featherMaterial:bodyMaterial,hand));
     wings.push({shoulder,hand,side});
   }
   // Tail: seven fanned feathers, white base, broad black band, white tip.
