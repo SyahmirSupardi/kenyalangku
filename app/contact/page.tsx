@@ -6,7 +6,7 @@ import styles from "./contact.module.css";
 export const metadata: Metadata = {
   title: "Contact us",
   description:
-    "Contact KenyalangKu in Kuching, Sarawak, about our games, collaborations, and studio.",
+    "Contact KenyalangKu in Selangor and Sarawak about our games, collaborations, and studio.",
 };
 
 export default function Contact() {
@@ -16,7 +16,7 @@ export default function Contact() {
         <header className={styles.intro}>
           <p className={styles.eyebrow}><i aria-hidden="true" /> CONTACT / KENYALANGKU</p>
           <h1>We’d love to <span>hear from you.</span></h1>
-          <p className={styles.lede}>A small independent studio rooted in Kuching, Sarawak — open to stories, ideas, and conversations from everywhere.</p>
+          <p className={styles.lede}>A small independent studio rooted in Selangor and Sarawak — open to stories, ideas, and conversations from everywhere.</p>
         </header>
 
         <section className={styles.mapSection} aria-label="Where to find KenyalangKu">

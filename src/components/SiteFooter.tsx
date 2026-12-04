@@ -32,7 +32,7 @@ export default function SiteFooter() {
         </div>
         <div className="kk-footer7__bottom">
           <div className="kk-footer7__legal">
-            <span>© {new Date().getFullYear()} KenyalangKu · Kuching, Sarawak</span>
+            <span>© {new Date().getFullYear()} KenyalangKu · Selangor & Sarawak</span>
             <a href="#main">Back to top ↑</a>
           </div>
         </div>
