@@ -3,6 +3,7 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const ease=(a,b,t)=>{const v=clamp((t-a)/(b-a));return v*v*(3-2*v);};
@@ -160,82 +161,125 @@ export async function createKenyalang(canvas,frontCanvas){
       position.needsUpdate=true;normal.needsUpdate=true;
     }
   }
-  // Once the journey starts, the logo pieces gather into a low-poly great hornbill
-  // from the mascot sheet: black body, yellow neck, curved bill with casque,
-  // banded wings with pale tips and a black-and-white tail. Local +x is forward.
-  const flat=(color,extra={})=>mat({color,flatShading:true,side:THREE.DoubleSide,metalness:.18,roughness:.55,...extra});
-  const birdBlack=flat('#2a3035',{metalness:.3,roughness:.48});
-  const birdYellow=flat('#f2b10d',{emissive:'#a86a00',emissiveIntensity:.12});
-  const birdBill=flat('#ffc21a',{emissive:'#b57300',emissiveIntensity:.1});
-  const birdCasque=flat('#e8700f',{emissive:'#9c3d00',emissiveIntensity:.04,roughness:.7});
-  const birdWhite=flat('#eee9d8',{emissive:'#5f5a4a',emissiveIntensity:.12});
+  // Once the journey starts, the logo pieces gather into a sculpted great hornbill
+  // from the mascot sheet: black body, gold neck, curved bill with an upturned
+  // casque, banded wings with pale tips and a black-and-white tail. The body is
+  // one continuous smooth form; wings and tail are layered, cambered feathers.
+  // Local +x is forward, +y is up and the right wing spans +z.
+  const plumage=(extra={})=>{const m=new THREE.MeshPhysicalMaterial({color:'#ffffff',vertexColors:true,roughness:.5,metalness:.06,clearcoat:.3,clearcoatRoughness:.45,sheen:.35,sheenRoughness:.5,sheenColor:new THREE.Color('#5a8a96'),...extra});allMaterials.push(m);return m;};
+  const featherMaterial=plumage();
+  const keratin=plumage({roughness:.32,clearcoat:.85,clearcoatRoughness:.2,sheen:0});
   const bird=new THREE.Group();bird.rotation.order='YZX';crest.add(bird);
   const birdMeshes=[];
   // The hornbill always stays behind the page copy, so it has no foreground copy.
   function birdMesh(geometry,material,parent,position=[0,0,0]){
     allGeometries.push(geometry);const mesh=new THREE.Mesh(geometry,material);mesh.position.set(...position);parent.add(mesh);birdMeshes.push(mesh);return mesh;
   }
-  function ball(radius,w,h,scale=[1,1,1]){const g=new THREE.SphereGeometry(radius,w,h);g.scale(...scale);return g;}
-  // A thin extruded plate in the bird's horizontal plane: shape x is chord, shape y is span (+z).
-  function plate(points,depth=.07,lift=0,mirror=false){
-    const shape=new THREE.Shape(points.map(([x,y])=>new THREE.Vector2(x,y)));
-    const g=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false});g.rotateX(Math.PI/2);g.translate(0,depth/2+lift,0);if(mirror)g.scale(1,1,-1);return g;
-  }
-  function feather(x,y,angle,length,width){
-    const c=Math.cos(angle),s=Math.sin(angle);
-    return [[width,0],[width*.9,length*.8],[0,length],[-width*.9,length*.8],[-width,0]].map(([u,v])=>[x+u*c+v*s,y-u*s+v*c]);
-  }
-  birdMesh(ball(1,8,6,[1.3,.62,.64]),birdBlack,bird).rotation.z=.08;
-  // The sheet's broad yellow neck runs from the throat down into the chest.
-  birdMesh(ball(.5,7,5,[1.25,.95,.82]),birdYellow,bird,[1.15,.3,0]).rotation.z=.55;
-  birdMesh(ball(.42,7,5,[1.1,.8,.78]),birdYellow,bird,[.75,-.05,0]);
-  const birdHead=new THREE.Group();birdHead.position.set(1.72,.68,0);bird.add(birdHead);
-  birdMesh(ball(.46,8,6),birdBlack,birdHead);
-  birdMesh(ball(.36,7,5,[1.05,.75,1.05]),birdYellow,birdHead,[-.06,-.2,0]);
-  for(const side of [1,-1]){
-    birdMesh(ball(.1,6,4),ivory,birdHead,[.2,.13,.37*side]);
-    birdMesh(ball(.055,5,4),pupil,birdHead,[.25,.14,.43*side]);
-  }
-  // The bill curves down along its length; the casque rides on top and lifts at the front.
-  const bend=(g,amount)=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const t=Math.max(0,p.getX(i))/1.9;p.setY(i,p.getY(i)-amount*t*t);}g.computeVertexNormals();return g;};
-  const billGeometry=new THREE.CylinderGeometry(.11,.27,1.42,6,4);billGeometry.rotateZ(-Math.PI/2);billGeometry.translate(.71,0,0);billGeometry.scale(1,1.05,.62);
-  birdMesh(bend(billGeometry,.62),birdBill,birdHead,[.28,-.08,0]);
-  const billTip=new THREE.ConeGeometry(.11,.48,6,2);billTip.rotateZ(-Math.PI/2);billTip.translate(1.66,0,0);billTip.scale(1,1.05,.62);
-  birdMesh(bend(billTip,.62),birdCasque,birdHead,[.28,-.08,0]);
-  const casqueShape=new THREE.Shape([[0,0],[1.1,0],[1.32,.1],[1.3,.3],[1.0,.33],[.3,.38],[-.02,.28]].map(([x,y])=>new THREE.Vector2(x,y)));
-  const casqueGeometry=new THREE.ExtrudeGeometry(casqueShape,{depth:.3,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:1});casqueGeometry.translate(0,0,-.15);
-  birdMesh(bend(casqueGeometry,.3),birdCasque,birdHead,[.2,.1,0]);
-  const wings=[];
-  for(const side of [1,-1]){
-    const mirror=side<0;
-    const shoulder=new THREE.Group();shoulder.position.set(.22,.3,.48*side);bird.add(shoulder);
-    birdMesh(plate([[.45,0],[.55,1.1],[.5,2.1],[-.55,2.1],[-.75,1.1],[-.7,0]],.07,0,mirror),birdBlack,shoulder);
-    birdMesh(plate([[.3,.3],[.42,.7],[.18,2.08],[-.2,2.08],[-.04,.75]],.02,.045,mirror),birdYellow,shoulder);
-    birdMesh(plate([[-.55,0],[-.55,2.1],[-1.2,2],[-.98,1.76],[-1.2,1.55],[-.98,1.3],[-1.2,1.08],[-.98,.86],[-1.18,.64],[-.95,.42],[-1.1,.2],[-.9,0]],.06,-.012,mirror),birdWhite,shoulder);
-    const hand=new THREE.Group();hand.position.set(0,0,2.08*side);shoulder.add(hand);
-    birdMesh(plate([[.5,0],[.38,1.05],[.05,1.85],[-.38,1.9],[-.62,1.15],[-.55,0]],.07,0,mirror),birdBlack,hand);
-    birdMesh(plate([[.12,0],[.02,.55],[-.32,.5],[-.42,0]],.02,.045,mirror),birdYellow,hand);
-    birdMesh(plate([[-.5,0],[-.5,1.25],[-1.02,1.1],[-.84,.86],[-1.08,.62],[-.86,.4],[-1.1,.18],[-.92,0]],.06,-.012,mirror),birdWhite,hand);
-    // Five fanned primaries, black with pale tips.
-    for(let k=0;k<5;k++){
-      const x=.18-k*.15,y=1.55+Math.sin(k*.7)*.12,angle=-k*.2,length=.95-k*.06;
-      birdMesh(plate(feather(x,y,angle,length,.12),.05,0,mirror),birdBlack,hand);
-      const tip=feather(x+Math.sin(angle)*length*.5,y+Math.cos(angle)*length*.5,angle,length*.5,.11);
-      birdMesh(plate(tip,.05,.01,mirror),birdWhite,hand);
+  const tone=(hex)=>new THREE.Color(hex);
+  const plume=tone('#171b1f'),plumeTop=tone('#262d32'),gold=tone('#f2b10d'),deepGold=tone('#c47f08'),bone=tone('#f1ecdc');
+  const billBase=tone('#ffd54d'),billMid=tone('#ffb019'),billTip=tone('#e8700f'),casqueRed=tone('#d4421a'),casqueGlow=tone('#f39020');
+  const blend=(a,b,t)=>a.clone().lerp(b,clamp(t));
+  // Catmull-Rom through [u, ...values] keys, so profiles stay smooth between keys.
+  const profileOf=(keys)=>(u)=>{
+    let i=0;while(i<keys.length-2&&u>keys[i+1][0])i++;
+    const k0=keys[Math.max(0,i-1)],k1=keys[i],k2=keys[i+1],k3=keys[Math.min(keys.length-1,i+2)],t=clamp((u-k1[0])/(k2[0]-k1[0]));
+    return k1.slice(1).map((_,j)=>{const a=k0[j+1],b=k1[j+1],c=k2[j+1],d=k3[j+1];return Math.max(.004,.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t));});
+  };
+  // A closed smooth tube along a curve in the bird's side plane. profile(u)
+  // gives the half height and half width; colour(u,y,z) paints the surface,
+  // with y and z the unit position round the ring (y=1 on top).
+  function loft(points,profile,colour,rings=44,sides=20){
+    const curve=new THREE.CatmullRomCurve3(points.map(v3),false,'centripetal');
+    const position=[],colours=[],index=[],across=new THREE.Vector3(0,0,1),up=new THREE.Vector3();
+    for(let r=0;r<=rings;r++){
+      const u=r/rings,p=curve.getPointAt(u);up.crossVectors(across,curve.getTangentAt(u)).normalize();
+      const [h,w]=profile(u);
+      for(let s=0;s<sides;s++){
+        const a=s/sides*Math.PI*2,y=Math.cos(a),z=Math.sin(a);
+        position.push(p.x+up.x*h*y,p.y+up.y*h*y,p.z+w*z);const c=colour(u,y,z);colours.push(c.r,c.g,c.b);
+      }
     }
+    const cap=position.length/3,last=rings*sides;
+    for(const u of [0,1]){const p=curve.getPointAt(u);position.push(p.x,p.y,p.z);const c=colour(u,0,0);colours.push(c.r,c.g,c.b);}
+    for(let r=0;r<rings;r++)for(let s=0;s<sides;s++){const a=r*sides+s,b=r*sides+(s+1)%sides;index.push(a,b,a+sides,b,b+sides,a+sides);}
+    for(let s=0;s<sides;s++){index.push(cap,(s+1)%sides,s,cap+1,last+s,last+(s+1)%sides);}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(position,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colours,3));g.setIndex(index);g.computeVertexNormals();return g;
+  }
+  // Mirror a right-side piece to the left, keeping its faces pointing outward.
+  function mirrored(g){
+    g=g.clone();g.scale(1,1,-1);const a=g.index.array;for(let i=0;i<a.length;i+=3){const t=a[i+1];a[i+1]=a[i+2];a[i+2]=t;}g.computeVertexNormals();return g;
+  }
+  // A thin bevelled blade lying in the x-z plane, smoothed, bent by camber along
+  // its length and painted by colour(t) where t runs from root (0) to tip (1).
+  function blade(outline,root,direction,length,{thick=.04,camber=.08,curl=0,colour}={}){
+    const shape=new THREE.Shape();const pts=outline.map(([x,z])=>new THREE.Vector2(x,z));
+    shape.moveTo(pts[0].x,pts[0].y);shape.splineThru(pts.slice(1));shape.closePath();
+    let g=new THREE.ExtrudeGeometry(shape,{depth:thick,bevelEnabled:true,bevelThickness:thick*.45,bevelSize:Math.min(.022,thick*.6),bevelSegments:2,curveSegments:10});
+    g.rotateX(Math.PI/2);g.translate(0,thick/2,0);g.deleteAttribute('normal');g.deleteAttribute('uv');g=mergeVertices(g,1e-4);
+    const p=g.attributes.position,colours=new Float32Array(p.count*3);
+    for(let i=0;i<p.count;i++){
+      const t=clamp(((p.getX(i)-root[0])*direction[0]+(p.getZ(i)-root[1])*direction[1])/length);
+      const top=p.getY(i)>thick*.3;p.setY(i,p.getY(i)-camber*t*t+curl*t*t*t);const c=colour(t,top);colours.set([c.r,c.g,c.b],i*3);
+    }
+    g.setAttribute('color',new THREE.BufferAttribute(colours,3));g.computeVertexNormals();return g;
+  }
+  // A feather from its root, pointing at angle (0 is +x, PI/2 is +z, the wing tip).
+  function feather(root,angle,length,width,options){
+    const d=[Math.cos(angle),Math.sin(angle)],n=[-d[1],d[0]];
+    const outline=[[0,.28],[.22,.9],[.62,1],[.88,.82],[1,.3],[1,-.3],[.88,-.82],[.62,-1],[.22,-.9],[0,-.28]]
+      .map(([t,s])=>[root[0]+d[0]*t*length+n[0]*s*width,root[1]+d[1]*t*length+n[1]*s*width]);
+    return blade(outline,root,d,length,options);
+  }
+  // Body, neck and head as one piece, from the tail root to the brow.
+  const bodyProfile=profileOf([[0,.1,.14],[.08,.3,.34],[.24,.55,.56],[.4,.6,.6],[.56,.45,.43],[.68,.32,.31],[.78,.38,.36],[.88,.44,.42],[.96,.32,.3],[1,.08,.08]]);
+  birdMesh(loft([[-1.5,.08,0],[-.9,.02,0],[-.2,-.02,0],[.5,.06,0],[1.05,.3,0],[1.42,.58,0],[1.75,.7,0],[2.1,.66,0]],bodyProfile,(u,y)=>{
+    const collar=ease(.62,.68,u)*(1-ease(.79,.84,u)),chest=ease(.52,.62,u)*(1-ease(.68,.74,u))*ease(-.1,-.7,y),throat=ease(.76,.82,u)*(1-ease(.95,1,u))*ease(-.05,-.6,y);
+    let c=blend(plume,plumeTop,ease(.2,1,y));
+    c=blend(c,blend(gold,deepGold,ease(-.2,1,y)*.55),Math.max(collar,chest,throat));
+    return blend(c,bone,ease(.16,.04,u)*ease(-.1,-.75,y));
+  }),featherMaterial,bird);
+  const birdHead=new THREE.Group();birdHead.position.set(1.75,.7,0);bird.add(birdHead);
+  for(const side of [1,-1]){
+    birdMesh(new THREE.SphereGeometry(.085,16,12),ivory,birdHead,[.16,.1,.34*side]);
+    birdMesh(new THREE.SphereGeometry(.048,14,10),pupil,birdHead,[.2,.11,.4*side]);
+  }
+  // The bill curves down to an orange tip; the casque rides its top and turns up at the front.
+  const billProfile=profileOf([[0,.25,.17],[.15,.24,.15],[.5,.17,.1],[.85,.08,.05],[1,.012,.012]]);
+  birdMesh(loft([[.18,-.08,0],[.7,-.16,0],[1.25,-.36,0],[1.75,-.66,0],[2.05,-.92,0]],billProfile,(u,y)=>blend(blend(billBase,billMid,ease(.05,.5,u)),billTip,ease(.6,.95,u)+ease(.2,-.9,y)*.12),36,16),keratin,birdHead);
+  const casqueProfile=profileOf([[0,.2,.17],[.3,.25,.18],[.62,.2,.15],[.85,.12,.1],[1,.02,.02]]);
+  birdMesh(loft([[.02,.2,0],[.45,.17,0],[.85,.07,0],[1.15,.07,0],[1.36,.24,0],[1.44,.44,0]],casqueProfile,(u,y)=>blend(casqueRed,casqueGlow,u*.75+y*.2),36,16),keratin,birdHead);
+  const wings=[];
+  const rightWing=[],rightHand=[];
+  // Arm: a covert plate over nine secondaries with pale trailing tips.
+  const armColour=(t)=>blend(plume,bone,ease(.56,.7,t));
+  rightWing.push(blade([[.42,0],[.52,1.05],[.44,2.12],[-.3,2.12],[-.36,1.05],[-.38,0]],[.45,0],[-1,0],.85,{thick:.08,camber:.04,colour:()=>plume}));
+  for(let k=0;k<9;k++)rightWing.push(feather([-.05,.1+k*.245],Math.PI-.14-k*.035,1.02-k*.012,.17,{thick:.035,camber:.1,colour:armColour}));
+  // Hand: covert, three inner feathers and seven fanned primaries with pale tips.
+  rightHand.push(blade([[.42,0],[.36,.9],[.06,1.5],[-.3,1.38],[-.36,0]],[.42,0],[-1,0],.8,{thick:.07,camber:.04,colour:()=>plume}));
+  for(let j=0;j<3;j++)rightHand.push(feather([-.1,.06+j*.14],Math.PI-.26-j*.08,.98,.17,{thick:.035,camber:.1,colour:armColour}));
+  for(let k=0;k<7;k++)rightHand.push(feather([.2-k*.08,1.15-k*.12],1.7+k*.17,1.72-k*.1,.15,{thick:.035,camber:.04,curl:.12,colour:(t)=>blend(plume,bone,ease(.74,.84,t))}));
+  // Stack the layers a hair apart so overlapping feathers never flicker.
+  rightWing.forEach((g,i)=>g.translate(0,i?-.035-i*.004:0,0));rightHand.forEach((g,i)=>g.translate(0,i?-.035-i*.004:0,0));
+  for(const side of [1,-1]){
+    const shoulder=new THREE.Group();shoulder.position.set(.15,.32,.4*side);bird.add(shoulder);
+    for(const g of rightWing)birdMesh(side>0?g:mirrored(g),featherMaterial,shoulder);
+    const hand=new THREE.Group();hand.position.set(0,0,2.08*side);shoulder.add(hand);
+    for(const g of rightHand)birdMesh(side>0?g:mirrored(g),featherMaterial,hand);
     wings.push({shoulder,hand,side});
   }
-  // Tail: white base, broad black band, white tip.
-  const tail=new THREE.Group();tail.position.set(-1.15,.08,0);bird.add(tail);
-  birdMesh(plate([[.1,-.24],[-.95,-.4],[-.95,.4],[.1,.24]],.08),birdWhite,tail);
-  birdMesh(plate([[-.93,-.4],[-1.65,-.48],[-1.65,.48],[-.93,.4]],.08,.004),birdBlack,tail);
-  birdMesh(plate([[-1.63,-.48],[-2.45,-.44],[-2.62,-.2],[-2.66,0],[-2.62,.2],[-2.45,.44],[-1.63,.48]],.08),birdWhite,tail);
-  const birdLeg=mat({color:'#3a3f44',flatShading:true,roughness:.7});
+  // Tail: seven fanned feathers, white base, broad black band, white tip.
+  const tail=new THREE.Group();tail.position.set(-1.25,.1,0);bird.add(tail);
+  for(let k=0;k<7;k++){
+    const o=k-3;
+    const g=feather([.25,0],Math.PI+o*.085,2.6-Math.abs(o)*.12,.3,{thick:.06,camber:.06,colour:(t)=>blend(blend(bone,plume,ease(.32,.37,t)),bone,ease(.6,.65,t))});
+    g.translate(0,Math.abs(o)*.03,0);g.rotateX(-o*.06);birdMesh(g,featherMaterial,tail);
+  }
+  const birdLeg=mat({color:'#3a3f44',roughness:.65,metalness:.1});
   const hips=[];
   for(const side of [1,-1]){
     const hip=new THREE.Group();hip.position.set(-.2,-.42,.2*side);bird.add(hip);hips.push(hip);
-    const leg=new THREE.CylinderGeometry(.06,.08,.62,5);leg.translate(0,-.31,0);birdMesh(leg,birdLeg,hip);
-    const toe=new THREE.ConeGeometry(.07,.32,4);toe.rotateZ(-Math.PI/2);toe.translate(.14,0,0);
+    const leg=new THREE.CylinderGeometry(.055,.08,.62,10);leg.translate(0,-.31,0);birdMesh(leg,birdLeg,hip);
+    const toe=new THREE.ConeGeometry(.06,.32,8);toe.rotateZ(-Math.PI/2);toe.translate(.14,0,0);
     birdMesh(toe,birdLeg,hip,[0,-.63,.05]);birdMesh(toe.clone(),birdLeg,hip,[0,-.63,-.05]).rotation.y=Math.PI;
   }
   // Afterlight landing: a big low-poly tree on the right. A tall, broad trunk
