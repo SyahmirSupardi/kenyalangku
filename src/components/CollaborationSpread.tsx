@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import HoloCard from "./HoloCard.jsx";
 import styles from "./CollaborationSpread.module.css";
 
@@ -12,17 +12,31 @@ const cards = [
   { src: "/images/partners/godot.png", alt: "Godot Engine logo", title: "Godot Engine", role: "Technology we build with", detail: "The Godot Foundation is a Dutch non-profit organization registered as Stichting Godot. Formed on August 23, 2022, it administers charitable contributions that financially support the Godot Project, an open source game engine.", url: "https://godotengine.org/" },
 ];
 
-function CardFace({ index }: { index: number }) {
+const desktopQuery = "(min-width: 901px)";
+
+function subscribeToDesktopLayout(onChange: () => void) {
+  const media = window.matchMedia(desktopQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+function isDesktopLayout() {
+  return window.matchMedia(desktopQuery).matches;
+}
+
+function CardFace({ index, showFoil }: { index: number; showFoil: boolean }) {
   const card = cards[index];
   return <>
-    <HoloCard className={styles.holo} image="/images/partners/holo-card-base.svg" backImage={undefined} style={undefined} alt="" preset="gold" foilColor="#d7ae69" intensity={0.7} glare={0.35} edgeSparkle={0.65} width={230} radius={14} hoverScale={1} idle={false} shadow={false} />
-    <span className={`${styles.cardArt} ${index === 1 ? styles.xsollaArt : ""} ${index === 2 ? styles.unrealArt : ""}`}><Image src={card.src} alt={card.alt} fill sizes="(max-width: 650px) 140px, 230px" /></span>
+    {showFoil && <HoloCard className={styles.holo} image="/images/partners/holo-card-base.svg" backImage={undefined} style={undefined} alt="" preset="gold" foilColor="#d7ae69" intensity={0.7} glare={0.35} edgeSparkle={0.65} width={230} radius={14} hoverScale={1} idle={false} shadow={false} />}
+    <span className={`${styles.cardArt} ${index === 1 ? styles.xsollaArt : ""} ${index === 2 ? styles.unrealArt : ""}`}><Image src={card.src} alt={card.alt} fill sizes="(max-width: 900px) 160px, 230px" /></span>
     <span className={styles.cardCopy}><small>0{index + 1} / {card.role}</small><strong>{card.title}</strong></span>
   </>;
 }
 
 export default function CollaborationSpread() {
   const [active, setActive] = useState<number | null>(null);
+  const showFoil = useSyncExternalStore(subscribeToDesktopLayout, isDesktopLayout, () => false);
+  const returnToCard = useRef<number | null>(null);
   return <section className={styles.spread} aria-label="Collaboration cards">
     {active === null ? <>
       <div className={styles.deck}>
@@ -31,14 +45,23 @@ export default function CollaborationSpread() {
           className={styles.card}
           type="button"
           aria-label={`Show ${card.title} details`}
+          ref={button => {
+            if (button && returnToCard.current === index) {
+              returnToCard.current = null;
+              button.focus();
+            }
+          }}
           onClick={() => setActive(index)}
           style={{ "--offset": index - 1.5, "--angle": (index - 1.5) * 11, "--order": index } as CSSProperties}
-        ><CardFace index={index} /></button>)}
+        ><CardFace index={index} showFoil={showFoil} /></button>)}
       </div>
       <p className={styles.hint}>Select a card to explore our connections.</p>
     </> : <div className={styles.panel} aria-live="polite">
-      <div className={styles.pinnedCard} aria-hidden="true"><CardFace index={active} /></div>
-      <button className={styles.back} type="button" onClick={() => setActive(null)} aria-label="Back to all collaboration cards">← <span>All connections</span></button>
+      <div className={styles.pinnedCard} aria-hidden="true"><CardFace index={active} showFoil={showFoil} /></div>
+      <button className={styles.back} type="button" ref={button => { button?.focus(); }} onClick={() => {
+        returnToCard.current = active;
+        setActive(null);
+      }} aria-label="Back to all collaboration cards">← <span>All connections</span></button>
       <div className={styles.panelContent}>
         <span className={styles.eyebrow}>0{active + 1} / {cards[active].role}</span>
         <h2>{cards[active].title}</h2>

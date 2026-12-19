@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -37,8 +38,10 @@ export default async function ProjectPage({
   return (
     <main id="main" className={`${styles.page} ${slug === "pusaka" || story.wideProgressImages ? styles.pusakaPage : ""}`}>
       <section className={styles.hero} aria-labelledby="project-title">
-        <Image className={styles.heroImage} src={project.image} alt={project.imageAlt} fill loading="eager" fetchPriority="high" sizes="(max-width: 760px) 1320px, 100vw" />
-        <div className={styles.heroShade} />
+        <div className={styles.heroArtwork}>
+          <Image className={styles.heroImage} src={project.image} alt={project.imageAlt} fill loading="eager" fetchPriority="high" sizes="(max-width: 900px) 88vw, 93vw" />
+          <div className={styles.heroShade} />
+        </div>
         <div className={styles.heroInner}>
           <div className={styles.heroNav}>
             <Link href="/projects"><ArrowLeft size={16} /> All projects</Link>
@@ -47,7 +50,7 @@ export default async function ProjectPage({
           <div className={styles.heroTitle}>
             {!story.hideEyebrow && <p className={styles.eyebrow}>{project.collection.toUpperCase()} / {project.number}</p>}
             <h1 id="project-title" className={story.titleArtwork ? styles.logoTitle : slug === "myth-tanah" ? styles.longTitle : undefined}>
-              {story.titleArtwork ? <Image className={styles.logoTitleImage} src={story.titleArtwork} alt={project.title} width={story.titleArtworkSize?.[0] ?? 1774} height={story.titleArtworkSize?.[1] ?? 887} sizes="(max-width: 760px) 84vw, 520px" priority /> : project.title}
+              {story.titleArtwork ? <Image className={styles.logoTitleImage} src={story.titleArtwork} alt={project.title} width={story.titleArtworkSize?.[0] ?? 1774} height={story.titleArtworkSize?.[1] ?? 887} sizes="(max-width: 900px) min(84vw, 390px), 520px" priority /> : project.title}
             </h1>
             {!story.hideSubtitle && <p className={styles.subtitle}>{project.subtitle}</p>}
           </div>
@@ -55,7 +58,7 @@ export default async function ProjectPage({
             <div className={styles.previewCards}>
               {story.roadmap.slice(0, 3).map((item, i) => (
                 <a href={i === 0 ? "#story" : i === 1 ? "#roadmap" : "#experience"} className={`${styles.previewCard} ${slug === "pusaka" && i === 0 ? styles.pusakaIconCard : ""} ${slug === "genesis-roulette" && i === 0 ? styles.genesisIconCard : ""}`} key={item.title}>
-                  <Image src={story.previewArtwork?.[i]?.src ?? item.image ?? project.image} alt={story.previewArtwork?.[i]?.alt ?? item.alt ?? ""} fill sizes="320px" style={{ objectPosition: item.position, objectFit: story.previewArtwork?.[i]?.fit ?? "cover" }} />
+                  <Image src={story.previewArtwork?.[i]?.src ?? item.image ?? project.image} alt={story.previewArtwork?.[i]?.alt ?? item.alt ?? ""} fill sizes="320px" style={{ objectPosition: item.position, "--preview-fit": story.previewArtwork?.[i]?.fit } as CSSProperties} />
                   <span>0{i + 1}<br /><b>{["The story", "The journey", "The experience"][i]}</b></span>
                   <ArrowUpRight size={15} />
                 </a>
@@ -96,7 +99,7 @@ export default async function ProjectPage({
                 <li key={stage.title}>
                   <span className={styles.timelineDot} aria-hidden="true" />
                   <div className={styles.stageCopy}><p className={styles.stageLabel}>PHASE 0{i + 1} <span>{stage.status ?? "PLANNED DIRECTION"}</span></p><h3>{stage.title}</h3>{stage.subtitle && <p className={styles.stageSubtitle}>{stage.subtitle}</p>}<p>{stage.text}</p>{stage.detail && <p>{stage.detail}</p>}</div>
-                  {stage.image && <figure className={`${styles.stageImage} ${stage.frameless ? styles.frameless : ""}`} style={stage.ratio ? { aspectRatio: stage.ratio } : undefined}><Image src={stage.image} alt={stage.alt ?? ""} fill sizes="(max-width: 760px) 88vw, 520px" unoptimized={stage.image.endsWith(".gif")} style={{ objectPosition: stage.position }} />{!story.hideImageCaptions && <figcaption>0{i + 1} / {stage.caption ?? "DEVELOPMENT PROGRESS"}</figcaption>}</figure>}
+                  {stage.image && <figure className={`${styles.stageImage} ${stage.frameless ? styles.frameless : ""}`} style={stage.ratio ? { aspectRatio: stage.ratio } : undefined}><Image src={stage.image} alt={stage.alt ?? ""} fill sizes="(max-width: 900px) 88vw, 520px" unoptimized={stage.image.endsWith(".gif")} style={{ objectPosition: stage.position }} />{!story.hideImageCaptions && <figcaption>0{i + 1} / {stage.caption ?? "DEVELOPMENT PROGRESS"}</figcaption>}</figure>}
                 </li>
               ))}
             </ol>

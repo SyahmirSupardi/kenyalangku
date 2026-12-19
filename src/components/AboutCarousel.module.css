@@ -232,9 +232,11 @@
     gap: 0;
     min-height: 0;
   }
-  .visual { min-height: 0; }
-  .profileCard { width: min(100%, 430px); }
-  .story { min-height: 385px; padding: 30px 0 0; }
+  .visual { min-width: 0; min-height: 0; }
+  .profileCard { width: min(100%, 350px); }
+  .profileCard :global(.profile-card__body) { transform: none; will-change: auto; }
+  .profileCard :global(.profile-card__footer) { padding-inline: 6px; }
+  .story { padding: 22px 0 0; }
   .story h2 { max-width: 580px; margin: 25px 0 22px; font-size: clamp(40px, 9vw, 58px); }
   .story p { font-size: 12px; }
   .storyLink { margin-top: 22px; }
@@ -242,8 +244,6 @@
 }
 
 @media (max-width: 420px) {
-  .profileCard { width: 100%; }
-  .story { min-height: 405px; }
   .storyMeta { font-size: 12px; }
   .controls { gap: 8px; }
   .pagination { gap: 1px; }

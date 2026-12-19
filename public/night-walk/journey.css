@@ -19,8 +19,8 @@ main{position:relative;z-index:3}.chapter{position:relative;height:165svh;scroll
 /* Larger captions need real layout space on narrow screens. */
 .assembly-state{display:none}
 @media(max-width:760px){
-  .roots,.vision{height:auto;min-height:155svh}
-  .roots .chapter-frame,.vision .chapter-frame{position:relative;height:auto;min-height:100svh;overflow:visible;padding-bottom:120px}
+  .roots.chapter,.vision.chapter{height:auto;min-height:0}
+  .roots.chapter .chapter-frame,.vision.chapter .chapter-frame{position:relative;height:auto;min-height:0;overflow:visible;padding-block:58px 40px}
   .roots .chapter-coordinate{position:static;max-width:none;margin-top:32px}
   .chapter-rail{right:auto;bottom:16px;gap:10px}
   .chapter-rail::before{content:'';position:fixed;left:0;right:0;bottom:0;height:60px;background:linear-gradient(transparent,#080c10 45%);z-index:-1;pointer-events:none}
@@ -46,3 +46,10 @@ main{position:relative;z-index:3}.chapter{position:relative;height:165svh;scroll
   .beginning .intro-detail{display:none}
 }
 
+
+@media (max-width: 760px) {
+  .beginning.chapter { height: 100svh; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .roots.chapter, .vision.chapter, .worlds.chapter, .afterlight.chapter { min-height: 0; }
+}

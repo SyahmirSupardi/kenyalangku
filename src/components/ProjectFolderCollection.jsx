@@ -24,7 +24,7 @@ function GlassFolder({ group }) {
 
   // Touch screens have no hover: the first tap on a card opens the folder, the second follows the link.
   const onCardClick = event => {
-    if (!open && typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches) {
+    if (!open && typeof window !== 'undefined' && window.matchMedia('(min-width: 901px) and (hover: none)').matches) {
       event.preventDefault();
       setOpen(true);
     }
