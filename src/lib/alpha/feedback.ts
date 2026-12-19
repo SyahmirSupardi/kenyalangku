@@ -62,6 +62,31 @@ export const KNOWN_BUILDS = ["0.2.3", "0.2.1"] as const;
 /* The build testers download now. Shown on the site; it follows the newest known build. */
 export const ALPHA_VERSION = KNOWN_BUILDS[0];
 
+/* Redeem codes look like GR-XXXXX-XXXXX. Testers may type or paste them with or without the
+   dashes, in any case, with stray spaces. These helpers let the site accept all of those. */
+export const canonicalCode = (value: string) => value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+export function formatRedeemCode(value: string) {
+  const raw = canonicalCode(value);
+  if (!raw.startsWith("GR")) return raw;
+  const rest = raw.slice(2); // extra characters stay visible so a typo can be fixed, not silently cut
+  return ["GR", rest.slice(0, 5), rest.slice(5)].filter(Boolean).join("-");
+}
+
+/* onInput handler: rewrites the field as GR-XXXXX-XXXXX and keeps the caret where the user was typing. */
+export function onRedeemCodeInput(event: { currentTarget: HTMLInputElement }) {
+  const input = event.currentTarget;
+  const before = input.value;
+  const next = formatRedeemCode(before);
+  if (next === before) return;
+  const caret = input.selectionStart ?? before.length;
+  const kept = canonicalCode(before.slice(0, caret)).length;
+  let pos = 0;
+  for (let seen = 0; pos < next.length && seen < kept; pos++) if (next[pos] !== "-") seen++;
+  input.value = next;
+  input.setSelectionRange(pos, pos);
+}
+
 export const STATUSES = [
   { value: "new", label: "New" },
   { value: "read", label: "Read" },

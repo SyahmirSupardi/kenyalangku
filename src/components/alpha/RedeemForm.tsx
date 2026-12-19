@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, KeyRound } from "lucide-react";
-import { ALPHA_VERSION } from "@/src/lib/alpha/feedback";
+import { ALPHA_VERSION, onRedeemCodeInput } from "@/src/lib/alpha/feedback";
 import styles from "./alpha.module.css";
 
 type Grant = { url: string; expiresAt: number; platform: "android" | "windows"; label: string; size: string };
@@ -74,7 +74,7 @@ export default function RedeemForm() {
           <form onSubmit={submit}>
             {error && <div className={styles.error} role="alert">{error}</div>}
             <label className={styles.field}><span>Email</span><input name="email" type="email" autoComplete="email" inputMode="email" required maxLength={254} /></label>
-            <label className={styles.field}><span>Redeem code</span><input name="code" autoComplete="off" autoCapitalize="characters" spellCheck={false} required maxLength={128} /></label>
+            <label className={styles.field}><span>Redeem code</span><input name="code" autoComplete="off" autoCapitalize="characters" spellCheck={false} required maxLength={128} placeholder="GR-XXXXX-XXXXX" onInput={onRedeemCodeInput} /></label>
             <button className={styles.button} type="submit" disabled={submitting}>{submitting ? "Checking…" : "Get my download link"} <ArrowUpRight size={18} /></button>
             <p className={styles.note}>Lost your code? Submit the <Link href="/projects/genesis-roulette/claim">claim form</Link> again with the same email and we’ll resend it. Need help? Email <a href="mailto:admin@kenyalangku.my">admin@kenyalangku.my</a>.</p>
           </form>

@@ -1,5 +1,6 @@
 import { alphaEnv, PLATFORMS } from "@/src/lib/alpha/env";
 import { createDownloadToken, json, normaliseEmail, safeEqual } from "@/src/lib/alpha/server";
+import { canonicalCode } from "@/src/lib/alpha/feedback";
 
 type Row = { id: number; platform: "android" | "windows"; code: string; revoked_at: string | null; approved_at: string | null; failed_redeems: number };
 const MAX_FAILED = 10;
@@ -23,7 +24,7 @@ export async function POST(request: Request) {
     if (claim.failed_redeems >= MAX_FAILED) {
       return json({ error: "Too many wrong attempts for this email. Contact admin@kenyalangku.my to unlock it." }, 429);
     }
-    if (!(await safeEqual(code.toUpperCase(), claim.code.toUpperCase()))) {
+    if (!(await safeEqual(canonicalCode(code), canonicalCode(claim.code)))) {
       await db.prepare("UPDATE alpha_claims SET failed_redeems = failed_redeems + 1 WHERE id = ?1").bind(claim.id).run();
       return wrong;
     }

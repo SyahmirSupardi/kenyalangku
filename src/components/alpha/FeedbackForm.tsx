@@ -14,6 +14,7 @@ import {
   KNOWN_BUILDS,
   MAX_FILE_BYTES,
   MAX_FILES,
+  onRedeemCodeInput,
   PLAY_TIMES,
   RATINGS,
   SEVERITIES,
@@ -219,7 +220,7 @@ export default function FeedbackForm() {
             </div>
             <label className={styles.field}>
               <span>Redeem code{optional}</span>
-              <input name="code" autoComplete="off" autoCapitalize="characters" maxLength={128} spellCheck={false} placeholder="The code from your alpha email" />
+              <input name="code" autoComplete="off" autoCapitalize="characters" maxLength={128} spellCheck={false} placeholder="GR-XXXXX-XXXXX" onInput={onRedeemCodeInput} />
               <small className={styles.help}>Use the email you claimed with. Adding your code marks the report as from a verified tester.</small>
             </label>
 

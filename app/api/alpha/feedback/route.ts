@@ -1,6 +1,7 @@
 import { alphaEnv } from "@/src/lib/alpha/env";
 import { clientIp, isPlatform, json, normaliseEmail, safeEqual, verifyTurnstile } from "@/src/lib/alpha/server";
 import {
+  canonicalCode,
   BUG_AREAS,
   DIFFICULTIES,
   FREQUENCIES,
@@ -177,7 +178,7 @@ export async function POST(request: Request) {
 
     // Links the report to the tester's alpha claim. Only the studio sees whether it matched.
     const claim = await db.prepare("SELECT id, code FROM alpha_claims WHERE email = ?1").bind(email).first<{ id: number; code: string }>();
-    const codeVerified = claim && code ? await safeEqual(code, claim.code.toUpperCase()) : false;
+    const codeVerified = claim && code ? await safeEqual(canonicalCode(code), canonicalCode(claim.code)) : false;
 
     const columns = Object.keys(values);
     const inserted = await db
