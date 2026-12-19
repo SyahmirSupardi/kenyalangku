@@ -70,7 +70,6 @@
 .collaboration-band__unreal { display: grid; place-items: center; width: 39px; height: 39px; flex: 0 0 auto; border: 1px solid #e2e2d6b8; border-radius: 50%; font: 600 25px Georgia,serif; letter-spacing: -.08em; }
 @keyframes collaboration-drift { to { transform: translateX(-25%); } }
 @media (max-width: 760px) {
-  .roots .chapter-frame { min-height: 100svh; padding-top: 132px; padding-bottom: 120px; }
   .collaboration-band { min-height: 0; gap: 10px; padding: 18px 0; }
   .collaboration-band__heading { display: flex; flex-direction: column; gap: 4px; }
   .collaboration-band__heading h2 { font-size: 24px; }

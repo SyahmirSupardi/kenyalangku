@@ -44,3 +44,18 @@
 /* Top half of the front panel fades to semi-transparent glass that blends into the solid gold below */
 .kk-gf-panel{-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.22) 0%,rgba(0,0,0,.34) 22%,rgba(0,0,0,.7) 46%,#000 66%);mask-image:linear-gradient(180deg,rgba(0,0,0,.22) 0%,rgba(0,0,0,.34) 22%,rgba(0,0,0,.7) 46%,#000 66%)}
 .kk-gf-shadow{-webkit-mask-image:linear-gradient(180deg,transparent 35%,#000 75%);mask-image:linear-gradient(180deg,transparent 35%,#000 75%)}
+
+@media (max-width: 900px) {
+  .kk-folder-collections { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .kk-folder-collection { display: flex; flex-direction: column; padding: 14px; border: 1px solid #d7ac694d; border-radius: 16px; background: #10191ee8; text-align: left; }
+  .kk-folder-heading, .kk-folder-heading--below { order: -1; min-height: 0; padding: 0; }
+  .kk-folder-heading h2 { margin: 4px 0 8px; }
+  .kk-folder-art { display: block; min-width: 0; padding: 0; }
+  .kk-folder-collections .kk-glass-folder { width: 100%; margin: 0; aspect-ratio: auto; container-type: normal; }
+  .kk-gf-glow, .kk-gf-back, .kk-gf-front { display: none; }
+  .kk-gf-cards { position: static; display: flex; flex-wrap: wrap; gap: 12px; pointer-events: auto; }
+  .kk-gf-card-slot { position: static; flex: 1 1 min(100%, 124px); max-width: 260px; width: auto; margin: 0; aspect-ratio: auto; transform: none; }
+  .kk-gf-card { height: auto; border: 1px solid #ffdc9650; border-radius: 8px; background: #090f13; }
+  .kk-gf-card img { height: auto; aspect-ratio: 16 / 10; object-fit: contain; }
+  .kk-gf-card-title { position: static; display: block; padding: 9px 6px; }
+}

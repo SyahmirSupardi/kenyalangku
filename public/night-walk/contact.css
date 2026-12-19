@@ -22,7 +22,8 @@
 .contact-panel__link span { color: var(--orange); font-size: 18px; }
 .contact-panel__link:focus-visible { outline: 2px solid var(--orange); outline-offset: 5px; }
 @media (max-width: 760px) {
-  .afterlight .chapter-frame { position: relative; height: auto; min-height: 100svh; padding: 96px 6vw 100px; overflow: visible; }
+  .afterlight.chapter, .afterlight .chapter-frame { height: auto; min-height: 0; }
+  .afterlight .chapter-frame { position: relative; padding: 42px 6vw 38px; overflow: visible; }
   .contact-panel { padding: 30px 12px; }
   .contact-panel > .brand-jawi { margin-top: 26px; }
   .contact-panel h2 { font-size: clamp(38px, 10.8vw, 54px); }

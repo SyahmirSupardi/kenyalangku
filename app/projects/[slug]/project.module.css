@@ -1,6 +1,7 @@
 .page { color: #e2e2d6; --rule: #c0d0cd30; --amber: #eaa124; }
 .page h1, .page h2, .page h3 { font-family: var(--font-body); }
 .hero { position: relative; min-height: min(760px, 91svh); isolation: isolate; margin: 16px 3.5vw 0; background: #10191e; }
+.heroArtwork { position: absolute; inset: 0; }
 .heroImage { object-fit: cover; object-position: center; }
 .heroShade { position: absolute; inset: 0; background: linear-gradient(90deg, #080c1055, transparent 75%), linear-gradient(180deg, #03080980 0%, #03080930 34%, #03080910 48%, #080c10ed 100%); }
 .heroInner { position: relative; padding: 28px 3.7vw 60px; min-height: inherit; display: flex; flex-direction: column; }
@@ -19,7 +20,7 @@
 .heroBottom { margin-top: auto; display: flex; align-items: end; justify-content: space-between; gap: 35px; }
 .previewCards { display: flex; gap: 13px; }
 .previewCard { width: 140px; height: 166px; position: relative; overflow: hidden; border: 1px solid #e2e2d654; border-radius: 3px; transition: transform .3s, border-color .3s; }
-.previewCard > img { object-fit: cover; }
+.previewCard > img { object-fit: var(--preview-fit, cover); }
 .pusakaIconCard > img { transform: scale(1.32); }
 .genesisIconCard > img { transform: scale(1.18); background: #05080d; }
 .previewCard::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 20%, #050a0edb); }
@@ -94,25 +95,29 @@
 .nextProject b { display: flex; justify-content: end; gap: 28px; align-items: center; font-weight: 400; font-size: 25px; }
 .nextProject svg { color: var(--amber); }
 @media (max-width: 1050px) { .heroTitle { margin-bottom: 120px; } .pillars { grid-template-columns: repeat(2, 1fr); } .storyGrid, .roadmapGrid { gap: 6%; grid-template-columns: 1fr 1.4fr; } }
-@media (max-width: 760px) {
-  .hero { margin: 8px 0 0; min-height: 740px; }
-  .heroInner { padding: 20px 6vw 60px; }
-  .heroImage { object-position: 54% center; }
+@media (max-width: 900px) {
+  .hero { display: flex; flex-direction: column; gap: 16px; margin: 8px 0 0; min-height: 0; padding: 12px 6vw 20px; }
+  .heroInner { display: contents; }
+  .heroNav { order: -3; }
+  .heroTitle { order: -2; }
+  .heroArtwork { position: relative; aspect-ratio: 1672 / 941; border-radius: 10px; overflow: hidden; }
+  .heroShade { display: none; }
   .heroNav { gap: 20px; }
   .heroNav nav { gap: 16px; }
   .heroNav nav a:last-child { display: none; }
-  .heroTitle { margin: 35px 0 180px; }
+  .heroTitle { margin: 0; }
   .heroTitle h1 { font-size: 20vw; margin-top: 14px; }
   .heroTitle h1.longTitle { font-size: 13vw; }
   .heroTitle h1.logoTitle { width: min(84vw, 390px); margin-top: 14px; }
   .subtitle { font-size: 15px; }
   .heroBottom { flex-direction: column; align-items: start; gap: 22px; }
   .previewCards { gap: 10px; width: 100%; }
-  .previewCard { width: calc((100% - 20px) / 3); height: 144px; }
+  .previewCard { width: calc((100% - 20px) / 3); max-width: 140px; height: auto; aspect-ratio: 3 / 4; }
+  .previewCard > img { object-fit: cover; }
   .previewCard > span { left: 10px; right: 8px; }
   .previewCard b { font-size: 12px; }
   .discover { width: 100%; }
-  .artNote { left: 6vw; right: auto; font-size: 12px; }
+  .artNote { position: static; font-size: 12px; }
   .editorial { width: 88%; }
   .story, .roadmap, .experience { padding-top: 55px; }
   .sectionHead h2 { font-size: 36px; }

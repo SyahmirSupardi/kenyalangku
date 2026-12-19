@@ -77,7 +77,6 @@
   .vision-next { bottom: 86px; }
 }
 @media (max-width: 760px) {
-  .vision .chapter-frame { padding-top: 125px; }
   .vision .chapter-copy { max-width: 100%; margin-left: 0; }
   .vision h2 { font-size: 40px; margin-top: 24px; }
   .vision-steps { position: relative; top: auto; left: auto; right: auto; margin-top: 32px; display: flex; flex-direction: column; gap: 20px; }

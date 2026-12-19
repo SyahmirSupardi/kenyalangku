@@ -12,7 +12,7 @@ export default function Projects() {
     <header className={styles.intro}>
       <p className={styles.eyebrow}>KENYALANGKU / OUR PROJECTS</p>
       <h1>Worlds in <em>the making.</em></h1>
-      <p>Explore our flagship games and the ideas taking shape beyond them. Open a folder to discover each project.</p>
+      <p>Explore our flagship games and the ideas taking shape beyond them.</p>
     </header>
     <ProjectFolderCollection />
   </main>;
