@@ -33,7 +33,8 @@
   .cardArt { position: relative; display: block; width: 100%; height: 60px; }
   .cardArt::after { display: none; }
   .cardArt img { padding: 4px 12px; }
-  .xsollaArt img { clip-path: none; }
+  .xsollaArt { width: 52px; height: 52px; margin: 4px auto; }
+  .xsollaArt img { padding: 0; clip-path: circle(48% at 49.9% 49.6%); }
   .cardCopy { position: relative; inset: auto; margin-top: 8px; }
   .cardCopy small { letter-spacing: .03em; }
   .cardCopy strong { font-size: 16px; overflow-wrap: anywhere; }
