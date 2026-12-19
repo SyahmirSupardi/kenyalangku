@@ -28,6 +28,10 @@
     "ALPHA_BUILD_ANDROID": "GenesisRoulette-0.2.3-tester.apk",
     "ALPHA_BUILD_WINDOWS": "GenesisRoulette-0.2.3-win64.zip",
     "ALPHA_LINK_HOURS": "6",
+    // Direct (presigned) R2 download links. R2_ACCESS_KEY_ID and
+    // R2_SECRET_ACCESS_KEY are secrets set on the Worker, not in this file.
+    "R2_ACCOUNT_ID": "f06cd0016aed3f77fcd4bc78300bc151",
+    "ALPHA_BUCKET_NAME": "genesis-roulette-closed-alpha",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAGKAPS3sZFnkJ5Kv"
   }
   ,

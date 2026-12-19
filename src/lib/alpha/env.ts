@@ -40,7 +40,12 @@ declare global {
     ALPHA_BUILD_ANDROID?: string;
     ALPHA_BUILD_WINDOWS?: string;
     ALPHA_LINK_HOURS?: string;
+    R2_ACCOUNT_ID?: string;
+    ALPHA_BUCKET_NAME?: string;
     TURNSTILE_SITE_KEY?: string;
+    /* Secrets for signing direct R2 download links. */
+    R2_ACCESS_KEY_ID?: string;
+    R2_SECRET_ACCESS_KEY?: string;
     /* Secrets, set with `npx wrangler secret put <NAME>`. */
     TURNSTILE_SECRET_KEY?: string;
     RESEND_API_KEY?: string;
