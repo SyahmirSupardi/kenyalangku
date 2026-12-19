@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { ALPHA_VERSION } from "@/src/lib/alpha/feedback";
 import styles from "./alpha.module.css";
 
 type Status = { total: number; claimed: number; remaining: number; open: boolean };
@@ -38,7 +39,7 @@ export default function ClaimCta() {
 
   return (
     <div className={styles.cta}>
-      <p className={styles.ctaEyebrow}><i aria-hidden="true" /> CLOSED ALPHA · GAME TESTERS</p>
+      <p className={styles.ctaEyebrow}><i aria-hidden="true" /> CLOSED ALPHA {ALPHA_VERSION} · GAME TESTERS</p>
       {full ? (
         <span className={`${styles.ctaButton} ${styles.ctaButtonFull}`} aria-disabled="true">Closed alpha is full</span>
       ) : (

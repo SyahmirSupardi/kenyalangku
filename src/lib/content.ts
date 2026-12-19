@@ -1,3 +1,5 @@
+import { ALPHA_VERSION } from "@/src/lib/alpha/feedback";
+
 export const projects = [
   {
     slug: "pusaka",
@@ -51,7 +53,7 @@ export const projects = [
     subtitle: "Chance gives life. You give it purpose.",
     category: "MOBILE · TACTICAL ROGUELITE",
     collection: "Special Initiatives",
-    status: "Closed alpha · Internal testing",
+    status: `Closed alpha ${ALPHA_VERSION} · Internal testing`,
     number: "03",
     description:
       "A tactical roulette roguelite. Shoot, splice, then outguess your rival. Gamble a row of identical eggs in a roulette shootout, secretly give the survivors elemental powers, and out-read your rival in simultaneous duels.",

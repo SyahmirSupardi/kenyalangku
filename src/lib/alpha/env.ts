@@ -51,8 +51,8 @@ declare global {
 
 export type Platform = "android" | "windows";
 export const PLATFORMS: Record<Platform, { label: string; size: string }> = {
-  android: { label: "Android (APK)", size: "156 MB" },
-  windows: { label: "Windows PC", size: "193 MB" },
+  android: { label: "Android (APK)", size: "240 MB" },
+  windows: { label: "Windows PC", size: "376 MB" },
 };
 
 export function alphaEnv() {

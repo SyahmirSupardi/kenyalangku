@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Bug, ImagePlus, MessageSquareHeart, Send, X } from "lucide-react";
 import { loadTurnstile } from "@/src/lib/alpha/turnstile";
 import {
+  ALPHA_VERSION,
   BUG_AREAS,
   DIFFICULTIES,
   FREQUENCIES,
@@ -190,7 +191,7 @@ export default function FeedbackForm() {
       </div>
 
       <section className={styles.card} aria-labelledby="feedback-title">
-        <div className={styles.cardHead}><h2 id="feedback-title">{done ? "Report sent" : kind === "bug" ? "Bug report" : "Playtest feedback"}</h2><span>CLOSED ALPHA 0.2.3</span></div>
+        <div className={styles.cardHead}><h2 id="feedback-title">{done ? "Report sent" : kind === "bug" ? "Bug report" : "Playtest feedback"}</h2><span>CLOSED ALPHA {ALPHA_VERSION}</span></div>
         {done ? (
           <div className={styles.success} role="status">
             <h3><Send size={22} aria-hidden="true" /> Terima kasih! Report #{done.id} received.</h3>

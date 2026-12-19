@@ -59,6 +59,8 @@ export type RatingKey = (typeof RATINGS)[number]["key"];
 
 /* Builds a tester may be playing. The newest one is the default. */
 export const KNOWN_BUILDS = ["0.2.3", "0.2.1"] as const;
+/* The build testers download now. Shown on the site; it follows the newest known build. */
+export const ALPHA_VERSION = KNOWN_BUILDS[0];
 
 export const STATUSES = [
   { value: "new", label: "New" },

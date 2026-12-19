@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, KeyRound } from "lucide-react";
+import { ALPHA_VERSION } from "@/src/lib/alpha/feedback";
 import styles from "./alpha.module.css";
 
 type Grant = { url: string; expiresAt: number; platform: "android" | "windows"; label: string; size: string };
@@ -38,19 +39,19 @@ export default function RedeemForm() {
   return (
     <>
       <div className={styles.intro}>
-        <p className={styles.eyebrow}><i aria-hidden="true" /> GENESIS ROULETTE / CLOSED ALPHA</p>
+        <p className={styles.eyebrow}><i aria-hidden="true" /> GENESIS ROULETTE / CLOSED ALPHA {ALPHA_VERSION}</p>
         <h1>Download the <span>closed alpha.</span></h1>
         <p className={styles.lede}>Enter the email you claimed with and the redeem code from your email. You’ll get a private download link that works for a few hours. Come back any time for a fresh one.</p>
         <p className={styles.lede}>No code yet? <Link href="/projects/genesis-roulette/claim">Claim a tester slot</Link> while slots remain.</p>
       </div>
 
       <section className={styles.card} aria-labelledby="redeem-title">
-        <div className={styles.cardHead}><h2 id="redeem-title">Redeem your code</h2><span>TESTERS ONLY</span></div>
+        <div className={styles.cardHead}><h2 id="redeem-title">Redeem your code</h2><span>VERSION {ALPHA_VERSION}</span></div>
         {grant ? (
           <div className={styles.success} role="status">
             <h3><KeyRound size={24} aria-hidden="true" /> Code accepted.</h3>
             <div className={styles.downloadBox}>
-              <p>{grant.label} build · {grant.size}. This link expires {expires}.</p>
+              <p>{grant.label} build · version {ALPHA_VERSION} · {grant.size}. This link expires {expires}.</p>
               <a className={styles.button} href={grant.url} download>Download Genesis Roulette <ArrowDown size={18} /></a>
             </div>
             {grant.platform === "android" ? (
