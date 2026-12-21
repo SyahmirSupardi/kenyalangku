@@ -6,7 +6,7 @@ import styles from "@/src/components/alpha/alpha.module.css";
 
 export const metadata: Metadata = {
   title: "Claim Genesis Roulette alpha access",
-  description: "Claim one of 100 Genesis Roulette closed alpha tester slots for Android or Windows.",
+  description: "Claim a Genesis Roulette closed alpha tester slot for Android.",
   robots: { index: false, follow: true },
 };
 

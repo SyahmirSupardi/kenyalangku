@@ -1,7 +1,6 @@
 import { alphaEnv } from "@/src/lib/alpha/env";
 import { isAndroidBrand } from "@/src/lib/alpha/devices";
 import {
-  isPlatform,
   json,
   normaliseEmail,
   recordEmail,
@@ -39,15 +38,11 @@ export async function POST(request: Request) {
   const platform = body.platform;
   if (name.length < 2 || name.length > 80) return json({ error: "Please enter your name (2 to 80 characters)." }, 400);
   if (!email) return json({ error: "Please enter a valid email address." }, 400);
-  if (!isPlatform(platform)) return json({ error: "Please choose Android or Windows." }, 400);
-  let deviceBrand: string | null = null;
-  let deviceModel: string | null = null;
-  if (platform === "android") {
-    deviceBrand = isAndroidBrand(body.deviceBrand) ? body.deviceBrand : null;
-    deviceModel = String(body.deviceModel ?? "").trim().replace(/\s+/g, " ");
-    if (!deviceBrand) return json({ error: "Please choose your device brand." }, 400);
-    if (deviceModel.length < 1 || deviceModel.length > 60) return json({ error: "Please enter your device model (up to 60 characters)." }, 400);
-  }
+  if (platform !== "android") return json({ error: "New closed alpha slots are for Android." }, 400);
+  const deviceBrand = body.deviceBrand;
+  const deviceModel = String(body.deviceModel ?? "").trim().replace(/\s+/g, " ");
+  if (!isAndroidBrand(deviceBrand)) return json({ error: "Please choose your device brand." }, 400);
+  if (deviceModel.length < 1 || deviceModel.length > 60) return json({ error: "Please enter your device model (up to 60 characters)." }, 400);
   if (body.agree !== true) return json({ error: "Please accept the closed alpha terms to continue." }, 400);
 
   try {
@@ -104,9 +99,9 @@ export async function POST(request: Request) {
 
     if (claimed === "duplicate") return json({ ...sent, alreadyClaimed: true });
     if (!claimed) {
-      const slots = await slotSummary(db, cap);
+      const slots = await slotSummary(db, cap, platform);
       return json(
-        { error: slots.remaining > 0 ? `No ${platform === "android" ? "Android" : "Windows"} slots are left. Please try the other platform.` : "The closed alpha is full. Thank you for your interest.", full: slots.remaining === 0 },
+        { error: "No Android tester slots are available right now. Thank you for your interest.", full: slots.remaining === 0 },
         409,
       );
     }

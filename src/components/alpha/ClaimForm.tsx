@@ -27,7 +27,6 @@ export default function ClaimForm() {
   const [error, setError] = useState("");
   const [done, setDone] = useState<{ message: string } | null>(null);
   const [token, setToken] = useState("");
-  const [platform, setPlatform] = useState<"android" | "windows">("android");
   const widgetEl = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | undefined>(undefined);
 
@@ -90,7 +89,7 @@ export default function ClaimForm() {
         body: JSON.stringify({
           name: data.get("name"),
           email: data.get("email"),
-          platform: data.get("platform"),
+          platform: "android",
           deviceBrand: data.get("deviceBrand"),
           deviceModel: data.get("deviceModel"),
           agree: data.get("agree") === "on",
@@ -119,9 +118,9 @@ export default function ClaimForm() {
       <div className={styles.intro}>
         <p className={styles.eyebrow}><i aria-hidden="true" /> GENESIS ROULETTE / CLOSED ALPHA</p>
         <h1>Claim your <span>alpha slot.</span></h1>
-        <p className={styles.lede}>Genesis Roulette is opening to a small group of closed alpha testers. Fill in the form once and your personal redeem code arrives by email.</p>
+        <p className={styles.lede}>New closed alpha slots are for Android. Fill in the form and your personal redeem code arrives by email.</p>
         <ol className={styles.steps}>
-          <li><b>01</b><span>Claim a slot with your name, email and platform.</span></li>
+          <li><b>01</b><span>Claim a slot with your name, email and Android device details.</span></li>
           <li><b>02</b><span>Open the email and use your redeem code on the download page.</span></li>
           <li><b>03</b><span>Install the game and type the same code when the game asks for it.</span></li>
         </ol>
@@ -140,34 +139,27 @@ export default function ClaimForm() {
           <div className={styles.error} role="alert">The claim service is not available right now. Please try again later.</div>
         ) : status && !status.open ? (
           <div className={styles.full}>
-            <h3>The closed alpha is full.</h3>
-            <p>All {status.total} tester slots have been claimed. Thank you for your interest. Follow KenyalangKu for the next chapter of Genesis Roulette.</p>
+            <h3>No Android tester slots are available right now.</h3>
+            <p>Already have a code? Go to the <Link href="/projects/genesis-roulette/download">download page</Link>.</p>
           </div>
         ) : (
           <form onSubmit={submit} noValidate={false}>
             {error && <div className={styles.error} role="alert">{error}</div>}
             <label className={styles.field}><span>Full name</span><input name="name" autoComplete="name" required minLength={2} maxLength={80} /></label>
             <label className={styles.field}><span>Email</span><input name="email" type="email" autoComplete="email" inputMode="email" required maxLength={254} /></label>
-            <fieldset className={styles.platforms}>
-              <legend className={styles.legend}>Platform</legend>
-              <label className={styles.platform}><input type="radio" name="platform" value="android" required checked={platform === "android"} onChange={() => setPlatform("android")} /><span><b>Android</b><small>APK · 156 MB</small></span></label>
-              <label className={styles.platform}><input type="radio" name="platform" value="windows" checked={platform === "windows"} onChange={() => setPlatform("windows")} /><span><b>Windows PC</b><small>Download · 193 MB</small></span></label>
-            </fieldset>
-            {platform === "android" && (
-              <div className={styles.deviceRow}>
-                <label className={styles.field}>
-                  <span>Device brand</span>
-                  <select name="deviceBrand" required defaultValue="">
-                    <option value="" disabled>Select your brand</option>
-                    {ANDROID_BRANDS.map((brand) => <option key={brand} value={brand}>{brand}</option>)}
-                  </select>
-                </label>
-                <label className={styles.field}>
-                  <span>Model</span>
-                  <input name="deviceModel" required maxLength={60} placeholder="e.g. Galaxy S23, Redmi Note 12" autoComplete="off" />
-                </label>
-              </div>
-            )}
+            <div className={styles.deviceRow}>
+              <label className={styles.field}>
+                <span>Device brand</span>
+                <select name="deviceBrand" required defaultValue="">
+                  <option value="" disabled>Select your brand</option>
+                  {ANDROID_BRANDS.map((brand) => <option key={brand} value={brand}>{brand}</option>)}
+                </select>
+              </label>
+              <label className={styles.field}>
+                <span>Model</span>
+                <input name="deviceModel" required maxLength={60} placeholder="e.g. Galaxy S23, Redmi Note 12" autoComplete="off" />
+              </label>
+            </div>
             <label className={styles.check}>
               <input type="checkbox" name="agree" required />
               <span>I understand this is an unfinished closed alpha build for testing. I will keep the build and my redeem code to myself, and I agree that KenyalangKu may email me about this alpha.</span>

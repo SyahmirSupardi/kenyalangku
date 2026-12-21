@@ -22,13 +22,16 @@ export function clientIp(request: Request) {
 
 /* ---------- Slots ---------- */
 
-export async function slotSummary(db: AlphaDatabase, cap: number) {
+export async function slotSummary(db: AlphaDatabase, cap: number, platform: Platform | null = null) {
   const row = await db
     .prepare(
       `SELECT
          (SELECT COUNT(*) FROM alpha_claims WHERE revoked_at IS NULL) AS active,
-         (SELECT COUNT(*) FROM alpha_codes c WHERE NOT EXISTS (SELECT 1 FROM alpha_claims a WHERE a.code = c.code)) AS unusedCodes`,
+         (SELECT COUNT(*) FROM alpha_codes c
+          WHERE (?1 IS NULL OR c.platform IS NULL OR c.platform = ?1)
+            AND NOT EXISTS (SELECT 1 FROM alpha_claims a WHERE a.code = c.code)) AS unusedCodes`,
     )
+    .bind(platform)
     .first<{ active: number; unusedCodes: number }>();
   const active = row?.active ?? 0;
   const unusedCodes = row?.unusedCodes ?? 0;

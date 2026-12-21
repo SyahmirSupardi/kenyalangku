@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     const { db, cap, env } = alphaEnv();
-    const slots = await slotSummary(db, cap);
+    const slots = await slotSummary(db, cap, "android");
     return json({
       total: slots.total,
       claimed: slots.claimed,
