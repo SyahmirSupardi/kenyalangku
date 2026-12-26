@@ -6,7 +6,7 @@ import { ArrowDown, ArrowUpRight, KeyRound } from "lucide-react";
 import { ALPHA_VERSION, onRedeemCodeInput } from "@/src/lib/alpha/feedback";
 import styles from "./alpha.module.css";
 
-type Grant = { url: string; expiresAt: number; platform: "android" | "windows"; label: string; size: string };
+type Grant = { url: string; expiresAt: number; platform: "android" | "windows"; label: string; version: string; size: string };
 
 export default function RedeemForm() {
   const [submitting, setSubmitting] = useState(false);
@@ -51,14 +51,15 @@ export default function RedeemForm() {
           <div className={styles.success} role="status">
             <h3><KeyRound size={24} aria-hidden="true" /> Code accepted.</h3>
             <div className={styles.downloadBox}>
-              <p>{grant.label} build · version {ALPHA_VERSION} · {grant.size}. This link expires {expires}.</p>
+              <p>{grant.label} build · version {grant.version} · {grant.size}. This link expires {expires}.</p>
               <a className={styles.button} href={grant.url} download>Download Genesis Roulette <ArrowDown size={18} /></a>
             </div>
             {grant.platform === "android" ? (
               <ol className={styles.install}>
-                <li>Open the downloaded APK on your Android phone.</li>
+                <li>Use Wi-Fi if you can, then open the downloaded APK on your Android phone.</li>
+                <li>Already have the game? Install over it. Do not uninstall it first, or you may lose your progress.</li>
                 <li>If Android asks, allow your browser or file manager to install unknown apps.</li>
-                <li>Launch Genesis Roulette and type your redeem code when asked.</li>
+                <li>Launch Genesis Roulette. On a first install, type your redeem code when asked.</li>
               </ol>
             ) : (
               <ol className={styles.install}>

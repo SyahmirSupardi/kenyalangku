@@ -39,6 +39,7 @@ export async function POST(request: Request) {
       expiresAt: expiresAt * 1000,
       platform: claim.platform,
       label: PLATFORMS[claim.platform].label,
+      version: PLATFORMS[claim.platform].version,
       size: PLATFORMS[claim.platform].size,
     });
   } catch (error) {

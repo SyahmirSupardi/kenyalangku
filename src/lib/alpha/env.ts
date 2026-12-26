@@ -55,9 +55,9 @@ declare global {
 }
 
 export type Platform = "android" | "windows";
-export const PLATFORMS: Record<Platform, { label: string; size: string }> = {
-  android: { label: "Android (APK)", size: "240 MB" },
-  windows: { label: "Windows PC", size: "376 MB" },
+export const PLATFORMS: Record<Platform, { label: string; version: string; size: string }> = {
+  android: { label: "Android (APK)", version: "0.2.4", size: "434 MB" },
+  windows: { label: "Windows PC", version: "0.2.3", size: "376 MB" },
 };
 
 export function alphaEnv() {
@@ -71,7 +71,7 @@ export function alphaEnv() {
     siteUrl: (env.ALPHA_SITE_URL ?? "https://www.kenyalangku.my").replace(/\/$/, ""),
     buildKey: (platform: Platform) =>
       platform === "android"
-        ? env.ALPHA_BUILD_ANDROID ?? "GenesisRoulette-0.2.3-tester.apk"
+        ? env.ALPHA_BUILD_ANDROID ?? "GenesisRoulette-0.2.4-tester.apk"
         : env.ALPHA_BUILD_WINDOWS ?? "GenesisRoulette-0.2.3-win64.zip",
   };
 }
